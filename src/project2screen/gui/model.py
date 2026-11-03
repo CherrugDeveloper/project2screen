@@ -19,6 +19,11 @@ class ViewModel:
     detail: str = "尚未連線"
     legacy: bool = False
 
+    @property
+    def empty_description(self) -> str:
+        """Explain how to retry empty discovery instead of leaving an unexplained blank list."""
+        return "" if self.receivers else "尚未發現接收端，請確認電視已開啟投影模式並按重新掃描"
+
     def begin(self, operation: str) -> "ViewModel":
         """Disable overlapping operations; the caller must wait for the current result."""
         if self.operation:

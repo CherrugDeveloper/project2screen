@@ -63,3 +63,13 @@ def test_failed_operation_preserves_error_message():
 
 def test_start_request_alone_does_not_claim_streaming():
     assert ViewModel().begin("start").state != "streaming"
+
+
+def test_empty_receiver_list_provides_actionable_discovery_hint():
+    assert ViewModel().discovered(()).empty_description == (
+        "尚未發現接收端，請確認電視已開啟投影模式並按重新掃描"
+    )
+
+
+def test_populated_receiver_list_hides_empty_state():
+    assert ViewModel().discovered((Receiver("tv", "TV", "Chromecast"),)).empty_description == ""

@@ -56,7 +56,11 @@ class Window(Adw.ApplicationWindow):
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, vexpand=True)
         self.listbox.connect("row-selected", lambda *_: self._render())
         scroll = Gtk.ScrolledWindow(vexpand=True, child=self.listbox)
-        page.append(scroll)
+        self.receiver_view = Gtk.Stack(vexpand=True)
+        self.receiver_view.add_named(scroll, "receivers")
+        self.empty_page = Adw.StatusPage(title="尚未發現接收端", icon_name="video-display-symbolic")
+        self.receiver_view.add_named(self.empty_page, "empty")
+        page.append(self.receiver_view)
         actions = Gtk.Box(spacing=12)
         self.scan = self._button("重新掃描", self._scan, actions)
         self.connect_button = self._button("連線", self._start, actions)
@@ -247,6 +251,8 @@ class Window(Adw.ApplicationWindow):
         self.model = replace(self.model, operation="", commands=(), detail="修正完成，請重新檢查")
 
     def _render(self):
+        self.empty_page.set_description(self.model.empty_description)
+        self.receiver_view.set_visible_child_name("receivers" if self.model.receivers else "empty")
         busy = bool(self.model.operation)
         self.scan.set_sensitive(not busy)
         self.connect_button.set_sensitive(not busy and self.listbox.get_selected_row() is not None)
