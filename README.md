@@ -1,5 +1,7 @@
 # Project2Screen
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Fedora 的無線投影診斷與入口**。`p2s` 沿用 GNOME Network Displays 的 Miracast／Chromecast 發送端，不自行實作協定。需要 Python 3.12 以上、桌面工作階段及相容接收端。
 
 ```bash

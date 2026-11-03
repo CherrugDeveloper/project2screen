@@ -8,6 +8,7 @@ version = "0.0.1"
 description = "Fedora wireless display diagnostics and launcher"
 requires-python = ">=3.12"
 readme = "README.md"
+license = "MIT"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
