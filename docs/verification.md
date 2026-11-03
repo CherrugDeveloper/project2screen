@@ -73,3 +73,61 @@ exit=0
 - 防火牆只驗證預設 zone，不代表 P2P 或其他網卡 zone；UDP 是協商結果，必須實測。
 - 主機 codec 不代表 Flatpak sandbox codec；desktop activation 成功只表示送出啟動要求，GUI 後續錯誤須在 UI 確認。
 - 沒有升版、tag、push 或發佈。
+
+## PM 修正一：互動式設定執行
+
+先加入回歸測試，在舊實作確認 exit code 1；原始輸出如下：
+
+```text
+$ .venv/bin/pytest -q tests/test_diagnostics.py -k 'setup_executes_mutations_only or setup_interactive_failure'
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_setup_executes_mutations_only_through_interactive_runner _________
+
+    def test_setup_executes_mutations_only_through_interactive_runner():
+        runner = Mock()
+        runner.run.return_value = Result(0)
+        runner.run_interactive.return_value = 0
+        execute([["sudo", "dnf", "install", "iw"]], runner)
+>       assert runner.method_calls == [("run_interactive", (["sudo", "dnf", "install", "iw"],), {})]
+E       AssertionError: assert [call.run(['s...tall', 'iw'])] == [('run_intera... 'iw'],), {})]
+E         
+E         At index 0 diff: call.run(['sudo', 'dnf', 'install', 'iw']) != ('run_interactive', (['sudo', 'dnf', 'install', 'iw'],), {})
+E         Use -v to get more diff
+
+tests/test_diagnostics.py:100: AssertionError
+_________ test_setup_interactive_failure_reports_exit_code_and_command _________
+
+    def test_setup_interactive_failure_reports_exit_code_and_command():
+        runner = Mock()
+        runner.run.return_value = Result(0)
+        runner.run_interactive.return_value = 42
+>       with pytest.raises(RuntimeError, match="exit code 42.*sudo dnf install iw"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RuntimeError
+
+tests/test_diagnostics.py:107: Failed
+=========================== short test summary info ============================
+FAILED tests/test_diagnostics.py::test_setup_executes_mutations_only_through_interactive_runner
+FAILED tests/test_diagnostics.py::test_setup_interactive_failure_reports_exit_code_and_command
+2 failed, 27 deselected in 0.03s
+```
+
+修正後的完整檢查（各 exit code 0；subprocess 全部 mock，未執行 sudo 安裝）：
+
+```text
+$ .venv/bin/ruff check .
+All checks passed!
+```
+
+```text
+$ .venv/bin/ruff format --check .
+14 files already formatted
+```
+
+```text
+$ .venv/bin/pytest -q
+............................................                             [100%]
+44 passed in 0.04s
+```
+

@@ -25,6 +25,6 @@ def plan(checks: list[CheckResult], runner: Runner | None = None) -> list[list[s
 def execute(commands: list[list[str]], runner: Runner) -> None:
     """Stop at the first failed mutation so partial setup remains visible."""
     for command in commands:
-        result = runner.run(command)
-        if result.returncode:
-            raise RuntimeError(result.stderr or result.stdout or "設定指令失敗")
+        code = runner.run_interactive(command)
+        if code:
+            raise RuntimeError(f"設定失敗 (exit code {code}): {shlex.join(command)}")

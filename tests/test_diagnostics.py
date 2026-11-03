@@ -92,10 +92,19 @@ def test_setup_excludes_manual_service_hints():
     assert plan([CheckResult("a", "FAIL", "", "sudo systemctl start NetworkManager")]) == []
 
 
-def test_setup_mutation_failure_is_not_swallowed():
+def test_setup_executes_mutations_only_through_interactive_runner():
     runner = Mock()
-    runner.run.return_value = Result(1, stderr="permission denied")
-    with pytest.raises(RuntimeError, match="permission denied"):
+    runner.run.return_value = Result(0)
+    runner.run_interactive.return_value = 0
+    execute([["sudo", "dnf", "install", "iw"]], runner)
+    assert runner.method_calls == [("run_interactive", (["sudo", "dnf", "install", "iw"],), {})]
+
+
+def test_setup_interactive_failure_reports_exit_code_and_command():
+    runner = Mock()
+    runner.run.return_value = Result(0)
+    runner.run_interactive.return_value = 42
+    with pytest.raises(RuntimeError, match="exit code 42.*sudo dnf install iw"):
         execute([["sudo", "dnf", "install", "iw"]], runner)
 
 

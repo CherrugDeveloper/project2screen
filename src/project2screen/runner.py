@@ -1,5 +1,6 @@
 """All host commands cross this injectable boundary."""
 
+import shlex
 import subprocess
 from dataclasses import dataclass
 from typing import Protocol
@@ -21,6 +22,10 @@ class Runner(Protocol):
         """Run bounded commands; callers interpret nonzero status."""
         ...
 
+    def run_interactive(self, args: list[str]) -> int:
+        """Inherit terminal streams with no deadline; OS launch failures raise RuntimeError."""
+        ...
+
 
 class SystemRunner:
     """Execute argv without a shell; missing tools become diagnostic evidence."""
@@ -32,3 +37,10 @@ class SystemRunner:
             return Result(proc.returncode, proc.stdout, proc.stderr)
         except (OSError, subprocess.TimeoutExpired) as error:
             return Result(127, stderr=str(error))
+
+    def run_interactive(self, args: list[str]) -> int:
+        """Keep sudo/dnf prompts visible and allow downloads to finish without a timeout."""
+        try:
+            return subprocess.run(args).returncode
+        except OSError as error:
+            raise RuntimeError(f"無法執行指令 {shlex.join(args)}: {error}") from error
