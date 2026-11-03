@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "project2screen"
-version = "0.0.1"
+version = "0.1.0"
 description = "Fedora wireless display diagnostics and launcher"
 requires-python = ">=3.12"
 readme = "README.md"
