@@ -2,7 +2,7 @@
 Type=Application
 Name=Project2Screen
 Comment=Wireless display launcher
-Exec=p2s cast
-Icon=video-display
-Terminal=true
+Exec=p2s-gui
+Icon=io.github.aquilawei.Project2Screen
+Terminal=false
 Categories=Utility;AudioVideo;

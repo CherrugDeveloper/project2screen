@@ -29,17 +29,17 @@ p2s cast
 
 ## GNOME 快捷鍵
 
-先安裝入口（終端機提供選擇提示）：
+先安裝 GUI 入口：
 
 ```bash
 mkdir -p ~/.local/share/applications
-cp data/project2screen.desktop ~/.local/share/applications/
+cp data/io.github.aquilawei.Project2Screen.desktop ~/.local/share/applications/
 ```
 
 以下新增 Super+K，保留既有自訂快捷鍵；使用絕對路徑避免 GNOME 的 PATH 差異：
 
 ```bash
-p2s_path="$(command -v p2s)"
+p2s_path="$(command -v p2s-gui)"
 test -n "$p2s_path" || exit 1
 shortcut=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/project2screen/
 existing="$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)"
@@ -55,11 +55,11 @@ subprocess.run(['gsettings', 'set', 'org.gnome.settings-daemon.plugins.media-key
                 'custom-keybindings', repr(paths)], check=True)
 PY
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$shortcut name 'Project2Screen'
-gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$shortcut command "gnome-terminal -- $p2s_path cast"
+gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$shortcut command "$p2s_path"
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$shortcut binding '<Super>k'
 ```
 
-需要 GNOME Terminal；快捷鍵衝突請到「設定 → 鍵盤 → 自訂快捷鍵」調整。
+快捷鍵衝突請到「設定 → 鍵盤 → 自訂快捷鍵」調整。
 
 ## 開發與驗收
 
@@ -80,8 +80,35 @@ pytest -q
 - 新版 Manager 的發現／啟動／停止可用；舊版 UI fallback 正常。
 - 停止、拒絕授權或斷線後可恢復並再次連線。
 
-實機驗收通過後才討論升版及 tag；本次不發佈。
+CLI 實機驗收已通過並建立本機版本 tag；GUI 功能仍須依下方清單驗收，不發佈。
 
 ## 共用 API
 
 `ReceiverService(backend)` 提供 `discover/start/stop/status`；`ReceiverStatus` 是不可變的狀態與目前接收端，直接來自 Manager 的 state，不以啟動要求推測成功。`DiagnosticsService(runner)` 提供 `check/plan/execute`。這些 API 是同步操作，GUI 必須在背景執行；後端不可用與操作失敗會往上傳。
+
+
+## GTK 圖形入口
+
+GUI 需要 Fedora GNOME、GTK4、libadwaita 與 PyGObject。依賴安裝由使用者執行：
+
+```bash
+sudo dnf install python3-gobject gtk4 libadwaita gnome-network-displays
+python3 -m venv --system-site-packages .venv-gui
+source .venv-gui/bin/activate
+pip install -e '.[dev]'
+p2s-gui
+```
+
+一般開發 venv 沒有系統 GI 時，CLI 仍可用，GUI widget 測試會自動 skip。視窗提供接收端掃描、連線、中斷與每三秒查詢 Manager 狀態；舊版則顯示「開啟 GNOME Network Displays」供手動操作。環境檢查頁可先查看診斷，按「一鍵修正」會列出完整 pkexec 指令，確認後才要求管理員授權。GUI 的 dnf 使用 `-y`，確認對話框即為執行前確認；失敗會停止並顯示錯誤。一鍵修正進行期間不能關閉視窗，避免中途遺棄安裝。其他頁面保持可操作，阻塞操作在背景執行。
+
+![投影主頁](docs/screenshots/gui-main.png)
+![環境檢查](docs/screenshots/gui-doctor.png)
+
+圖示與 desktop ID 為 `io.github.aquilawei.Project2Screen`。本階段尚未安裝 desktop／圖示到系統，後續 RPM 負責整合；從原始碼手動安裝圖示可執行：
+
+```bash
+mkdir -p ~/.local/share/icons/hicolor/scalable/apps
+cp data/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg ~/.local/share/icons/hicolor/scalable/apps/
+```
+
+GUI 驗收仍需使用者實測：真實電視掃描／連線／停止、斷線恢復、portal 授權，以及 pkexec 一鍵修正。這次只以 mock 驗證修正流程，沒有執行系統變更。Shell 擴充套件、RPM 與 CI 另行整合。

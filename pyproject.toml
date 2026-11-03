@@ -15,6 +15,7 @@ dev = ["pytest", "ruff"]
 
 [project.scripts]
 p2s = "project2screen.cli:main"
+p2s-gui = "project2screen.gui:main"
 
 [tool.ruff]
 line-length = 100

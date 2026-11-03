@@ -90,3 +90,41 @@ def test_diagnostics_execute_keeps_cli_interactive_execution():
     runner.run_interactive.return_value = 0
     DiagnosticsService(runner).execute([["sudo", "dnf", "install", "iw"]])
     runner.run_interactive.assert_called_once_with(["sudo", "dnf", "install", "iw"])
+
+
+def test_gui_diagnostics_execute_uses_privileged_runner():
+    runner = Mock()
+    runner.run_privileged.return_value = 0
+    DiagnosticsService(runner).execute([["sudo", "dnf", "install", "iw"]], graphical=True)
+    assert runner.method_calls == [("run_privileged", (["dnf", "install", "iw"],), {})]
+
+
+def test_gui_diagnostics_execute_stops_after_authorization_failure():
+    runner = Mock()
+    runner.run_privileged.return_value = 126
+    with pytest.raises(RuntimeError, match="exit code 126"):
+        DiagnosticsService(runner).execute(
+            [["sudo", "dnf", "install", "iw"], ["sudo", "dnf", "install", "other"]], graphical=True
+        )
+    runner.run_privileged.assert_called_once_with(["dnf", "install", "iw"])
+
+
+def test_manager_unknown_state_is_reported_instead_of_assumed_idle():
+    runner = Mock()
+    runner.run.return_value = Result(
+        0,
+        json.dumps(
+            {
+                "data": [
+                    {
+                        "uuid": {"data": "sink"},
+                        "display-name": {"data": "TV"},
+                        "protocol": {"data": 3},
+                        "state": {"data": 999},
+                    }
+                ]
+            }
+        ),
+    )
+    with pytest.raises(RuntimeError, match="未知"):
+        ReceiverService(GnomeBackend(runner)).status()

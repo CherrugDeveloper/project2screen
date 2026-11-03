@@ -26,6 +26,10 @@ class Runner(Protocol):
         """Inherit terminal streams with no deadline; OS launch failures raise RuntimeError."""
         ...
 
+    def run_privileged(self, args: list[str]) -> int:
+        """Authorize a graphical setup command with pkexec; failures raise RuntimeError."""
+        ...
+
 
 class SystemRunner:
     """Execute argv without a shell; missing tools become diagnostic evidence."""
@@ -44,3 +48,32 @@ class SystemRunner:
             return subprocess.run(args).returncode
         except OSError as error:
             raise RuntimeError(f"無法執行指令 {shlex.join(args)}: {error}") from error
+
+    def run_privileged(self, args: list[str]) -> int:
+        """Authorize without a shell; capture errors with no download deadline."""
+        command = privileged_command(args)
+        try:
+            result = subprocess.run(command, capture_output=True, text=True)
+        except OSError as error:
+            raise RuntimeError(f"無法執行指令 {shlex.join(command)}: {error}") from error
+        if result.returncode:
+            raise RuntimeError(
+                f"設定失敗 (exit code {result.returncode}): {shlex.join(command)}\n"
+                f"{result.stderr or result.stdout}"
+            )
+        return result.returncode
+
+
+def privileged_command(args: list[str]) -> list[str]:
+    """Build the exact graphical argv for preview/execution; reject unrelated operations."""
+    if args[:2] == ["dnf", "install"] and len(args) > 2:
+        command = ["pkexec", "/usr/bin/dnf", "-y", *args[1:]]
+    elif (
+        args
+        and args[0] == "firewall-cmd"
+        and all(arg == "--permanent" or arg.startswith("--add-port=") for arg in args[1:])
+    ):
+        command = ["pkexec", "/usr/bin/firewall-cmd", *args[1:]]
+    else:
+        raise ValueError("GUI 僅允許套件安裝與防火牆開埠指令")
+    return command

@@ -137,3 +137,73 @@ $ .venv/bin/pytest -q
 CLI 不再攔截 KeyError／TypeError；新增測試確認程式錯誤會向外傳遞。Manager 回覆在後端驗證 Displays 容器、必要欄位與型別，JSON／KeyError／TypeError 轉成具解析訊息的 RuntimeError，使用 `raise ... from error` 保留 cause。畸形回覆與 receiver 解碼都有測試。非數字選號回傳「請輸入接收端編號」，不啟動投影。最終完整檢查原始輸出已更新於本文件頂端（56 passed）。
 
 互動設定的終端機繼承、無 timeout、非零 exit code、啟動找不到指令皆以 mock 驗證；依規範未實際修改系統。實際 sudo/dnf 長時間下載、GND／電視投影及既有剩餘風險仍待實機驗收。
+
+
+# 共用核心與 GUI 階段交付
+
+使用者已確認 CLI 實機驗收通過。依序提交 MIT 授權、單獨版本收尾及共用 API；本機 annotated `v0.1.0` 指向 release commit，沒有 push。GUI 仍屬未發佈功能，不升到下一個 minor。`extension/` 未改動，本階段未製作 RPM 或 CI。
+
+## 狀態來源與共用 API
+
+共用 ReceiverService 提供 discover/start/stop/status，DiagnosticsService 提供 check/plan/execute。CLI 也透過相同 API。同步操作失敗向上傳，GUI 將它們放在單一背景工作佇列，以 GLib.idle_add 回傳結果並替換不可變 ViewModel。
+
+狀態值查證：`rg -n 'ND_SINK_STATE|0x' /tmp/p2s-upstream/src/nd-sink.h`，revision da8f4de9e87c64c37cb2d70720d876c2b4045f98 的第 36–42 行：DISCONNECTED=0、ENSURE_FIREWALL=0x50、WAIT_P2P=0x100、WAIT_SOCKET=0x110、WAIT_STREAMING=0x120、STREAMING=0x1000、ERROR=0x10000。stop 已改用明確集合，status 對應 idle/connecting/streaming/error，附帶目前接收端；未知狀態回報錯誤。
+
+## 最終檢查原始輸出
+
+已重新執行 `.venv/bin/pip install -e '.[dev]'` 成功，更新 console scripts。一般 venv 未開 system-site-packages，因此 GI widget 測試會 skip；另外使用系統 GI 實際跑完所有測試。
+
+```text
+$ .venv/bin/ruff check .
+All checks passed!
+```
+
+```text
+$ .venv/bin/ruff format --check .
+22 files already formatted
+```
+
+```text
+$ .venv/bin/pytest -q
+..................................................................sssss. [ 74%]
+.........................                                                [100%]
+92 passed, 5 skipped in 0.07s
+```
+
+```text
+$ PYTHONPATH=/usr/lib64/python3.14/site-packages .venv/bin/pytest -q
+........................................................................ [ 74%]
+.........................                                                [100%]
+=============================== warnings summary ===============================
+tests/test_gui_widgets.py::test_gui_window_can_be_created_without_host_commands
+  /usr/lib64/python3.14/site-packages/gi/overrides/__init__.py:159: PyGIDeprecationWarning: GLib.unix_signal_add_full is deprecated; use GLibUnix.signal_add_full instead
+    value = getattr(proxy, attr)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+97 passed, 1 warning in 0.20s
+```
+
+四項均 exit 0。最後一項在 sandbox 外使用桌面 D-Bus 執行；一項 warning 來自系統 PyGObject 的 deprecated GLib override，非應用程式。早期測試曾因 sandbox 拒絕 application registration、以及重複註冊相同 application ID 而失敗；已改用 module-scoped test application，以上為修正後結果。互動安裝、pkexec、確認／取消及失敗流程全部使用 mock，沒有實際修改系統。
+
+## GUI 本機啟動與截圖
+
+以 `/tmp/p2s-gui-capture.py` 呼叫 `project2screen.gui.main()`（與 p2s-gui console entry 相同），使用 production Application、真實 SystemRunner 與真實桌面／D-Bus，未替換接收端或診斷資料。命令：
+
+```bash
+PYTHONPATH=/usr/lib64/python3.14/site-packages .venv/bin/python /tmp/p2s-gui-capture.py
+```
+
+擷取方法：啟動後由 GLib timer 於第 6 秒使用 Gtk.WidgetPaintable → Gtk.Snapshot → native Gsk renderer.render_texture → save_to_png；切至環境檢查頁再等待 8 秒擷取第二張。關閉視窗後 exit 0。這是實際 GTK 視窗，不是設計 mockup。
+
+- [主頁](screenshots/gui-main.png)：760×640，Manager 不可用，顯示明確提示與開啟 GND 按鈕。
+- [環境檢查](screenshots/gui-doctor.png)：760×640，真實檢查結果。本機現在已安裝 rpm GND，與初次交付紀錄不同。
+
+啟動時系統主題發出 libadwaita `gtk-application-prefer-dark-theme` 不支援警告；視窗可正常呈現。未修改使用者主題。沒有使用 pkexec 執行任何修正。
+
+## 待實機驗收／限制
+
+- GUI 對電視的掃描、投影、停止、斷線恢復與分享授權仍須驗收。
+- 此機未提供 Manager，GUI 的 Manager 連線／狀態流程由 mock 驗證，舊版引導畫面則已實際呈現。
+- pkexec 實際授權與安裝只驗證 mock，包括取消與非零 exit code；未修改系統。
+- 背景作業執行時操作按鈕暫停，視窗仍可切頁；修正執行中禁止關閉，避免遺棄特權安裝。主頁每三秒查詢狀態，舊版模式不查詢不可用 Manager。
+- desktop 與圖示只在 repo，尚未安裝至主機。Shell 擴充套件由其他 worker 負責；RPM／CI 是下一階段。
