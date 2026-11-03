@@ -1,0 +1,103 @@
+"""Capability-detected GNOME Network Displays integration."""
+
+import json
+from dataclasses import dataclass
+from typing import Protocol
+
+from .doctor import installed
+from .runner import Runner
+
+BUS = "org.gnome.NetworkDisplays.Manager"
+PATH = "/org/gnome/NetworkDisplays/Manager"
+
+
+@dataclass(frozen=True)
+class Receiver:
+    """Keep stable sink UUID separate from the user-facing label."""
+
+    uuid: str
+    name: str
+    protocol: str
+
+
+class CastBackend(Protocol):
+    """Backends propagate operational errors to the CLI."""
+
+    def discover(self) -> list[Receiver]:
+        """List receivers or return an explicit UI handoff entry."""
+        ...
+
+    def start(self, receiver: Receiver) -> None:
+        """Request casting; completion still requires portal and receiver consent."""
+        ...
+
+    def stop(self) -> None:
+        """Stop active streams, raising if only manual UI control exists."""
+        ...
+
+
+class GnomeBackend:
+    """Use the upstream Manager when available, otherwise hand control to the UI."""
+
+    def __init__(self, runner: Runner):
+        """Inject all host interactions for deterministic tests."""
+        self.runner = runner
+
+    def _property(self) -> list[dict]:
+        result = self.runner.run(
+            ["busctl", "--user", "--json=short", "get-property", BUS, PATH, BUS, "Displays"]
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr or "Manager D-Bus 不可用")
+        return json.loads(result.stdout)["data"]
+
+    def discover(self) -> list[Receiver]:
+        """Probe interface first; only absence uses UI fallback, malformed replies fail."""
+        result = self.runner.run(
+            ["gdbus", "introspect", "--session", "--dest", BUS, "--object-path", PATH]
+        )
+        if result.returncode or "StartStream" not in result.stdout:
+            return [
+                Receiver(
+                    "ui", "GNOME Network Displays UI（在視窗掃描與選擇）", "Miracast / Chromecast"
+                )
+            ]
+        displays = self._property()
+        return [
+            Receiver(
+                d["uuid"]["data"],
+                d["display-name"]["data"],
+                {1: "Miracast P2P", 2: "Miracast MICE", 3: "Chromecast"}.get(
+                    d["protocol"]["data"], "Unknown"
+                ),
+            )
+            for d in displays
+        ]
+
+    def _call(self, method: str, value: str) -> None:
+        result = self.runner.run(["busctl", "--user", "call", BUS, PATH, BUS, method, "s", value])
+        if result.returncode:
+            raise RuntimeError(result.stderr or result.stdout or f"{method} 失敗")
+
+    def start(self, receiver: Receiver) -> None:
+        """Activate the desktop entry; later GUI failures remain visible in its UI."""
+        if receiver.uuid != "ui":
+            self._call("StartStream", receiver.uuid)
+            return
+        rpm = installed(self.runner.run(["rpm", "-q", "gnome-network-displays"]))
+        flatpak = installed(self.runner.run(["flatpak", "info", "org.gnome.NetworkDisplays"]))
+        if not (rpm or flatpak):
+            raise RuntimeError("未安裝 GNOME Network Displays；請先執行 p2s setup --dry-run")
+        # Desktop activation returns immediately; later GUI failures remain visible in the UI.
+        result = self.runner.run(["gtk-launch", "org.gnome.NetworkDisplays"])
+        if result.returncode:
+            raise RuntimeError(result.stderr or "無法啟動投影 UI")
+
+    def stop(self) -> None:
+        """Stop upstream transient stream units; older UI builds require manual disconnect."""
+        displays = self._property()
+        active = [d for d in displays if 0 < d["state"]["data"] < 0x10000]
+        for display in active:
+            self._call(
+                "StopStream", f"gnome-network-displays-stream-{display['uuid']['data']}.service"
+            )

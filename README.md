@@ -1,9 +1,79 @@
 # Project2Screen
 
-Fedora 無線投影的 Python CLI，沿用 GNOME Network Displays。
+**Fedora 的無線投影診斷與入口**。`p2s` 沿用 GNOME Network Displays 的 Miracast／Chromecast 發送端，不自行實作協定。需要 Python 3.12 以上、桌面工作階段及相容接收端。
+
+```bash
+pip install --user .
+# 或
+pipx install .
+p2s doctor
+p2s setup --dry-run
+p2s cast
+```
+
+請確保 `~/.local/bin` 在 PATH 中。安裝系統依賴需要 Fedora 的套件來源；H.264 編碼器是否可用受來源與硬體影響。
+
+**診斷**：`p2s doctor` 顯示 OK／WARN／FAIL、證據及修正參考；有 FAIL 時回傳 1。`p2s doctor --json` 提供相同欄位的 JSON。AccessDenied 是無法判定，不代表硬體不支援。安裝套件不能修好不支援 P2P 的硬體；仍須確認驅動與 NetworkManager 設定。
+
+**設定**：`p2s setup --dry-run` 僅讀取系統、列出計畫，完全不執行變更。`p2s setup` 先列出 dnf／firewall-cmd 指令，輸入 `y` 才用 sudo 執行；`p2s setup --yes` 跳過確認。會略過已安裝套件與已開埠；其他手動修正參考不會自動執行。失敗立即停止，可能已有部分設定完成。
+
+防火牆檢查與修正針對 **預設 zone**，runtime／permanent 分開處理，不自動 reload。若 Wi-Fi/P2P 使用其他 zone，請另行驗證；GND 本身會管理 P2P 專用 zone。TCP 7236 是 RTSP，7250 是 MICE 信令。RTP/RTCP UDP 由接收端協商，沒有固定埠可盲目開放；因此保留 WARN，不會自動新增廣泛 UDP 規則。Flatpak 內的 GStreamer 元件無法由主機 gst-inspect 證明，必須在 GND UI 驗證。
+
+**投影**：`p2s cast` 偵測新版 Manager D-Bus 介面，列出接收端後輸入編號並送出 StartStream。`p2s cast --stop` 停止 Manager 列出的作用中串流。這是啟動要求，不保證已成功出畫面；仍須同意 portal 分享並完成接收端授權。掃描是當下快照，尚未出現接收端可稍後重試。
+
+舊版或 Manager 未啟動時，清楚顯示 UI 入口，選擇後透過桌面捷徑開啟 GND；**掃描、選擇、開始與停止須在其視窗操作**。CLI 不宣稱已自動控制舊版接收端。需要 `gtk-launch` 與已註冊的 GND desktop entry。D-Bus 控制查證和本機結果見 [驗證紀錄](docs/verification.md)。
+
+## GNOME 快捷鍵
+
+先安裝入口（終端機提供選擇提示）：
+
+```bash
+mkdir -p ~/.local/share/applications
+cp data/project2screen.desktop ~/.local/share/applications/
+```
+
+以下新增 Super+K，保留既有自訂快捷鍵；使用絕對路徑避免 GNOME 的 PATH 差異：
+
+```bash
+p2s_path="$(command -v p2s)"
+test -n "$p2s_path" || exit 1
+shortcut=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/project2screen/
+existing="$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)"
+python3 - "$existing" "$shortcut" <<'PY'
+import ast
+import subprocess
+import sys
+value = sys.argv[1].removeprefix('@as ')
+paths = ast.literal_eval(value)
+if sys.argv[2] not in paths:
+    paths.append(sys.argv[2])
+subprocess.run(['gsettings', 'set', 'org.gnome.settings-daemon.plugins.media-keys',
+                'custom-keybindings', repr(paths)], check=True)
+PY
+gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$shortcut name 'Project2Screen'
+gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$shortcut command "gnome-terminal -- $p2s_path cast"
+gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$shortcut binding '<Super>k'
+```
+
+需要 GNOME Terminal；快捷鍵衝突請到「設定 → 鍵盤 → 自訂快捷鍵」調整。
+
+## 開發與驗收
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e '.[dev]'
+ruff check .
+ruff format --check .
+pytest -q
 ```
+
+測試使用注入 runner／backend，無需 root、電視或真實系統指令。實機尚待驗收：
+
+- 電視 Miracast 與 Chromecast 能被掃描、正確列出。
+- Portal 授權後成功投影，畫面、聲音與延遲可接受。
+- 不同驅動、Flatpak codec、實際 P2P zone 與 UDP 防火牆可用。
+- 新版 Manager 的發現／啟動／停止可用；舊版 UI fallback 正常。
+- 停止、拒絕授權或斷線後可恢復並再次連線。
+
+實機驗收通過後才討論升版及 tag；本次不發佈。
