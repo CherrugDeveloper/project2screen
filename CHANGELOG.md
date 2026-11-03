@@ -8,3 +8,7 @@
 - 新增需確認的安裝／開埠計畫、dry-run 與已滿足項目略過。
 - 新增 GNOME Network Displays Manager 投影入口與舊版 UI 引導。
 - 提供桌面捷徑、GNOME 快捷鍵及實機驗收清單。
+
+## 未發佈
+
+- 共用接收端和診斷 API，CLI 沿用相同行為，並可讀取實際投影狀態。

@@ -6,6 +6,13 @@ from typing import Protocol
 
 from .doctor import installed
 from .runner import Runner
+from .status import ReceiverStatus
+
+# GNOME upstream da8f4de src/nd-sink.h:36-42, explicit states (not a numeric range).
+CONNECTING_STATES = frozenset({0x50, 0x100, 0x110, 0x120})
+STREAMING_STATE = 0x1000
+ERROR_STATE = 0x10000
+ACTIVE_STATES = CONNECTING_STATES | {STREAMING_STATE}
 
 BUS = "org.gnome.NetworkDisplays.Manager"
 PATH = "/org/gnome/NetworkDisplays/Manager"
@@ -33,6 +40,10 @@ class CastBackend(Protocol):
 
     def stop(self) -> None:
         """Stop active streams, raising if only manual UI control exists."""
+        ...
+
+    def status(self) -> ReceiverStatus:
+        """Read actual connection state; unsupported managers raise RuntimeError."""
         ...
 
 
@@ -114,8 +125,32 @@ class GnomeBackend:
     def stop(self) -> None:
         """Stop upstream transient stream units; older UI builds require manual disconnect."""
         displays = self._property()
-        active = [d for d in displays if 0 < d["state"]["data"] < 0x10000]
+        active = [d for d in displays if d["state"]["data"] in ACTIVE_STATES]
         for display in active:
             self._call(
                 "StopStream", f"gnome-network-displays-stream-{display['uuid']['data']}.service"
             )
+
+    def status(self) -> ReceiverStatus:
+        """Prefer streaming, then connecting, then errors when multiple sinks are present."""
+        displays = self._property()
+        for states, label in (
+            ({STREAMING_STATE}, "streaming"),
+            (CONNECTING_STATES, "connecting"),
+            ({ERROR_STATE}, "error"),
+        ):
+            for display in displays:
+                if display["state"]["data"] in states:
+                    return ReceiverStatus(
+                        label,
+                        Receiver(
+                            display["uuid"]["data"],
+                            display["display-name"]["data"],
+                            {1: "Miracast P2P", 2: "Miracast MICE", 3: "Chromecast"}.get(
+                                display["protocol"]["data"], "Unknown"
+                            ),
+                        ),
+                    )
+        if any(d["state"]["data"] not in {0, *ACTIVE_STATES, ERROR_STATE} for d in displays):
+            raise RuntimeError("Manager 回傳未知的接收端狀態")
+        return ReceiverStatus()

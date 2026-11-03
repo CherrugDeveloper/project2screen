@@ -81,3 +81,7 @@ pytest -q
 - 停止、拒絕授權或斷線後可恢復並再次連線。
 
 實機驗收通過後才討論升版及 tag；本次不發佈。
+
+## 共用 API
+
+`ReceiverService(backend)` 提供 `discover/start/stop/status`；`ReceiverStatus` 是不可變的狀態與目前接收端，直接來自 Manager 的 state，不以啟動要求推測成功。`DiagnosticsService(runner)` 提供 `check/plan/execute`。這些 API 是同步操作，GUI 必須在背景執行；後端不可用與操作失敗會往上傳。

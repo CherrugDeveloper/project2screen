@@ -1,0 +1,92 @@
+import json
+from unittest.mock import Mock
+
+import pytest
+
+from project2screen.cast import GnomeBackend, Receiver
+from project2screen.doctor import CheckResult
+from project2screen.runner import Result
+from project2screen.service import DiagnosticsService, ReceiverService
+from project2screen.status import ReceiverStatus
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        (0, "idle"),
+        (0x50, "connecting"),
+        (0x100, "connecting"),
+        (0x110, "connecting"),
+        (0x120, "connecting"),
+        (0x1000, "streaming"),
+        (0x10000, "error"),
+    ],
+)
+def test_manager_status_maps_documented_sink_states(raw, expected):
+    runner = Mock()
+    runner.run.return_value = Result(
+        0,
+        json.dumps(
+            {
+                "data": [
+                    {
+                        "uuid": {"data": "sink"},
+                        "display-name": {"data": "TV"},
+                        "protocol": {"data": 3},
+                        "state": {"data": raw},
+                    }
+                ]
+            }
+        ),
+    )
+    assert ReceiverService(GnomeBackend(runner)).status().state == expected
+
+
+def test_service_status_includes_current_receiver():
+    backend = Mock()
+    backend.status.return_value = ReceiverStatus("streaming", Receiver("sink", "TV", "Chromecast"))
+    assert ReceiverService(backend).status().receiver == Receiver("sink", "TV", "Chromecast")
+
+
+def test_service_discover_delegates_to_backend():
+    backend = Mock()
+    backend.discover.return_value = []
+    assert ReceiverService(backend).discover() == []
+
+
+def test_service_start_delegates_to_backend():
+    backend = Mock()
+    receiver = Receiver("sink", "TV", "Miracast")
+    ReceiverService(backend).start(receiver)
+    backend.start.assert_called_once_with(receiver)
+
+
+def test_service_stop_delegates_to_backend():
+    backend = Mock()
+    ReceiverService(backend).stop()
+    backend.stop.assert_called_once_with()
+
+
+def test_service_status_does_not_hide_backend_errors():
+    backend = Mock()
+    backend.status.side_effect = RuntimeError("unavailable")
+    with pytest.raises(RuntimeError, match="unavailable"):
+        ReceiverService(backend).status()
+
+
+def test_diagnostics_check_uses_injected_source():
+    runner = Mock()
+    checks = [CheckResult("test", "OK", "")]
+    service = DiagnosticsService(runner, checker=Mock(return_value=checks))
+    assert service.check() == checks
+
+
+def test_diagnostics_plan_skips_satisfied_checks():
+    assert DiagnosticsService(Mock()).plan([CheckResult("test", "OK", "")]) == []
+
+
+def test_diagnostics_execute_keeps_cli_interactive_execution():
+    runner = Mock()
+    runner.run_interactive.return_value = 0
+    DiagnosticsService(runner).execute([["sudo", "dnf", "install", "iw"]])
+    runner.run_interactive.assert_called_once_with(["sudo", "dnf", "install", "iw"])

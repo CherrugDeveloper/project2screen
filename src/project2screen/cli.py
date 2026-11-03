@@ -10,7 +10,7 @@ from . import get_version
 from .cast import CastBackend, GnomeBackend
 from .doctor import doctor
 from .runner import Runner, SystemRunner
-from .setup import execute, plan
+from .service import DiagnosticsService, ReceiverService
 
 
 def cast_flow(backend: CastBackend, stop: bool) -> None:
@@ -64,9 +64,10 @@ def main(
 def dispatch(args, runner: Runner, backend: CastBackend | None) -> int:
     """Keep presentation separate from the injectable checks and command plan."""
     if args.command == "cast":
-        cast_flow(backend or GnomeBackend(runner), args.stop)
+        cast_flow(ReceiverService(backend or GnomeBackend(runner)), args.stop)
         return 0
-    checks = doctor(runner)
+    diagnostics = DiagnosticsService(runner, checker=doctor)
+    checks = diagnostics.check()
     if args.command == "doctor":
         if args.json:
             print(json.dumps([asdict(c) for c in checks], ensure_ascii=False, indent=2))
@@ -76,7 +77,7 @@ def dispatch(args, runner: Runner, backend: CastBackend | None) -> int:
                 if check.fix_command:
                     print(f"  修正參考：{check.fix_command}")
         return int(any(c.status == "FAIL" for c in checks))
-    commands = plan(checks, runner)
+    commands = diagnostics.plan(checks)
     for command in commands:
         print(shlex.join(command))
     if not commands:
@@ -84,5 +85,5 @@ def dispatch(args, runner: Runner, backend: CastBackend | None) -> int:
     if args.dry_run:
         return 0
     if commands and (args.yes or input("執行以上設定？[y/N] ").strip().lower() == "y"):
-        execute(commands, runner)
+        diagnostics.execute(commands)
     return 0
