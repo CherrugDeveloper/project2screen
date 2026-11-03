@@ -24,7 +24,10 @@ def cast_flow(backend: CastBackend, stop: bool) -> None:
         raise RuntimeError("未發現接收端；請確認電視投影模式與網路後重試")
     for index, receiver in enumerate(receivers, 1):
         print(f"{index}. {receiver.name} [{receiver.protocol}]")
-    selected = int(input("選擇接收端編號："))
+    try:
+        selected = int(input("選擇接收端編號："))
+    except ValueError as error:
+        raise ValueError("請輸入接收端編號") from error
     if not 1 <= selected <= len(receivers):
         raise ValueError("接收端編號超出範圍")
     receiver = receivers[selected - 1]
@@ -53,7 +56,7 @@ def main(
     host = runner or SystemRunner()
     try:
         return dispatch(args, host, backend)
-    except (RuntimeError, ValueError, KeyError, TypeError, EOFError, OSError) as error:
+    except (RuntimeError, ValueError, EOFError, OSError) as error:
         print(f"p2s: {error}", file=sys.stderr)
         return 1
 

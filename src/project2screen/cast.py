@@ -49,7 +49,22 @@ class GnomeBackend:
         )
         if result.returncode:
             raise RuntimeError(result.stderr or "Manager D-Bus 不可用")
-        return json.loads(result.stdout)["data"]
+        try:
+            displays = json.loads(result.stdout)["data"]
+            if not isinstance(displays, list):
+                raise TypeError("Displays 必須是陣列")
+            for display in displays:
+                for field, expected in (
+                    ("uuid", str),
+                    ("display-name", str),
+                    ("protocol", int),
+                    ("state", int),
+                ):
+                    if type(display[field]["data"]) is not expected:
+                        raise TypeError(f"Displays.{field} 型別錯誤")
+            return displays
+        except (KeyError, TypeError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"Manager D-Bus 回覆格式無法解析: {error}") from error
 
     def discover(self) -> list[Receiver]:
         """Probe interface first; only absence uses UI fallback, malformed replies fail."""
@@ -63,16 +78,19 @@ class GnomeBackend:
                 )
             ]
         displays = self._property()
-        return [
-            Receiver(
-                d["uuid"]["data"],
-                d["display-name"]["data"],
-                {1: "Miracast P2P", 2: "Miracast MICE", 3: "Chromecast"}.get(
-                    d["protocol"]["data"], "Unknown"
-                ),
-            )
-            for d in displays
-        ]
+        try:
+            return [
+                Receiver(
+                    d["uuid"]["data"],
+                    d["display-name"]["data"],
+                    {1: "Miracast P2P", 2: "Miracast MICE", 3: "Chromecast"}.get(
+                        d["protocol"]["data"], "Unknown"
+                    ),
+                )
+                for d in displays
+            ]
+        except (KeyError, TypeError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"Manager D-Bus 回覆格式無法解析: {error}") from error
 
     def _call(self, method: str, value: str) -> None:
         result = self.runner.run(["busctl", "--user", "call", BUS, PATH, BUS, method, "s", value])

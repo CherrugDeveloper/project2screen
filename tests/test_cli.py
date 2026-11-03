@@ -1,5 +1,7 @@
 from unittest.mock import Mock
 
+import pytest
+
 from project2screen.cast import Receiver
 from project2screen.cli import main
 from project2screen.doctor import CheckResult
@@ -51,3 +53,27 @@ def test_cast_backend_failure_returns_nonzero_and_message(capsys):
     backend.discover.side_effect = RuntimeError("receiver unavailable")
     assert main(["cast"], backend=backend) == 1
     assert "receiver unavailable" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("error", [KeyError("internal key"), TypeError("internal type")])
+def test_cli_does_not_hide_programming_errors(error):
+    backend = Mock()
+    backend.discover.side_effect = error
+    with pytest.raises(type(error)):
+        main(["cast"], backend=backend)
+
+
+def test_cast_nonnumeric_selection_requests_receiver_number(monkeypatch, capsys):
+    backend = Mock()
+    backend.discover.return_value = [Receiver("sink", "TV", "Chromecast")]
+    monkeypatch.setattr("builtins.input", Mock(return_value="abc"))
+    assert main(["cast"], backend=backend) == 1
+    assert capsys.readouterr().err == "p2s: 請輸入接收端編號\n"
+
+
+def test_cast_nonnumeric_selection_does_not_start_receiver(monkeypatch):
+    backend = Mock()
+    backend.discover.return_value = [Receiver("sink", "TV", "Chromecast")]
+    monkeypatch.setattr("builtins.input", Mock(return_value="abc"))
+    main(["cast"], backend=backend)
+    backend.start.assert_not_called()

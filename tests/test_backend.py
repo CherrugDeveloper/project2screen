@@ -26,6 +26,7 @@ def test_manager_discovery_decodes_chromecast():
                             "uuid": {"data": "sink"},
                             "display-name": {"data": "TV"},
                             "protocol": {"data": 3},
+                            "state": {"data": 0},
                         }
                     ]
                 }
@@ -45,7 +46,21 @@ def test_start_sends_uuid_to_manager():
 def test_stop_uses_upstream_transient_unit_name():
     runner = Mock()
     runner.run.side_effect = [
-        Result(0, json.dumps({"data": [{"uuid": {"data": "sink"}, "state": {"data": 4096}}]})),
+        Result(
+            0,
+            json.dumps(
+                {
+                    "data": [
+                        {
+                            "uuid": {"data": "sink"},
+                            "state": {"data": 4096},
+                            "display-name": {"data": "TV"},
+                            "protocol": {"data": 1},
+                        }
+                    ]
+                }
+            ),
+        ),
         Result(0),
     ]
     GnomeBackend(runner).stop()
@@ -61,3 +76,33 @@ def test_manager_start_error_propagates():
     runner.run.return_value = Result(1, stderr="rejected")
     with pytest.raises(RuntimeError, match="rejected"):
         GnomeBackend(runner).start(Receiver("sink", "TV", "Miracast"))
+
+
+@pytest.mark.parametrize(
+    "payload, cause",
+    [
+        ("invalid json", json.JSONDecodeError),
+        ("{}", KeyError),
+        ('{"data": null}', TypeError),
+        ('{"data": [{}]}', KeyError),
+        ('{"data": [null]}', TypeError),
+        ('{"data": [{"uuid": {"data": 42}}]}', TypeError),
+    ],
+)
+def test_malformed_manager_property_reports_parse_error_with_original_cause(payload, cause):
+    runner = Mock()
+    runner.run.side_effect = [Result(0, "StartStream"), Result(0, payload)]
+    with pytest.raises(RuntimeError, match="Manager D-Bus 回覆格式無法解析") as caught:
+        GnomeBackend(runner).discover()
+    assert isinstance(caught.value.__cause__, cause)
+
+
+@pytest.mark.parametrize("display, cause", [({}, KeyError), ({"uuid": None}, TypeError)])
+def test_discovery_wraps_receiver_decode_errors_with_original_cause(monkeypatch, display, cause):
+    runner = Mock()
+    runner.run.return_value = Result(0, "StartStream")
+    backend = GnomeBackend(runner)
+    monkeypatch.setattr(backend, "_property", Mock(return_value=[display]))
+    with pytest.raises(RuntimeError, match="Manager D-Bus 回覆格式無法解析") as caught:
+        backend.discover()
+    assert isinstance(caught.value.__cause__, cause)

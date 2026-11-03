@@ -2,7 +2,7 @@
 
 命令在 repository 根目錄執行。已建立 `.venv`，以 `.venv/bin/pip install -e '.[dev]'` 安裝成功；第一次 sandbox 內因 DNS 失敗，經核准在 sandbox 外重試成功。未執行任何 sudo 系統變更。
 
-## 自動化測試原始輸出
+## 自動化測試原始輸出（PM 修正後）
 
 ```text
 $ .venv/bin/ruff check .
@@ -11,16 +11,16 @@ All checks passed!
 
 ```text
 $ .venv/bin/ruff format --check .
-12 files already formatted
+14 files already formatted
 ```
 
 ```text
 $ .venv/bin/pytest -q
-........................................                                 [100%]
-40 passed in 0.03s
+........................................................                 [100%]
+56 passed in 0.06s
 ```
 
-以上三項 exit code 均為 0。測試不啟動真實系統指令。
+以上三項 exit code 均為 0。所有 subprocess 互動執行以 mock 驗證，未實際執行 sudo/dnf 安裝。下方 Fedora 輸出保留初次交付的實測結果，本次沒有重跑實機診斷或投影。
 
 ## Fedora 實際輸出
 
@@ -91,7 +91,7 @@ ________ test_setup_executes_mutations_only_through_interactive_runner _________
         execute([["sudo", "dnf", "install", "iw"]], runner)
 >       assert runner.method_calls == [("run_interactive", (["sudo", "dnf", "install", "iw"],), {})]
 E       AssertionError: assert [call.run(['s...tall', 'iw'])] == [('run_intera... 'iw'],), {})]
-E         
+E
 E         At index 0 diff: call.run(['sudo', 'dnf', 'install', 'iw']) != ('run_interactive', (['sudo', 'dnf', 'install', 'iw'],), {})
 E         Use -v to get more diff
 
@@ -131,3 +131,9 @@ $ .venv/bin/pytest -q
 44 passed in 0.04s
 ```
 
+
+## PM 修正二：限制錯誤轉換邊界
+
+CLI 不再攔截 KeyError／TypeError；新增測試確認程式錯誤會向外傳遞。Manager 回覆在後端驗證 Displays 容器、必要欄位與型別，JSON／KeyError／TypeError 轉成具解析訊息的 RuntimeError，使用 `raise ... from error` 保留 cause。畸形回覆與 receiver 解碼都有測試。非數字選號回傳「請輸入接收端編號」，不啟動投影。最終完整檢查原始輸出已更新於本文件頂端（56 passed）。
+
+互動設定的終端機繼承、無 timeout、非零 exit code、啟動找不到指令皆以 mock 驗證；依規範未實際修改系統。實際 sudo/dnf 長時間下載、GND／電視投影及既有剩餘風險仍待實機驗收。
