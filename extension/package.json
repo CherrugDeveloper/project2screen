@@ -1,0 +1,13 @@
+{
+  "name": "project2screen-extension",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint project2screen@aquilawei.github.io"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "@eslint/js": "^9.0.0"
+  }
+}
