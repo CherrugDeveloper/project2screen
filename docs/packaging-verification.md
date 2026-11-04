@@ -74,7 +74,7 @@ CI 設定 Fedora 44、系統 GI／GTK／Adw、Xvfb 和 session D-Bus。Release �
 packaging/build-rpm.sh --without-extension > /tmp/p2s-rpm-build.log 2>&1
 ```
 
-exit 0。[完整原始 stdout/stderr](rpm-build-without-extension.txt) 已隨報告保存（包括相依下載、rpmbuild 與乾淨容器安裝）。重要結尾：
+exit 0。完整建置 log 留在本機 /tmp，不納入版本控制；以下只保留關鍵輸出：
 
 ```text
 Warning: skipped OpenPGP checks for 1 package from repository: @commandline

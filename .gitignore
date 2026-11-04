@@ -9,3 +9,5 @@ dist/
 notes/
 CLAUDE.md
 .claude/
+*.log
+docs/*-build*.txt
