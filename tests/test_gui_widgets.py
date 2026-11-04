@@ -16,12 +16,13 @@ def gui_application():
     gi = pytest.importorskip("gi")
     try:
         gi.require_version("Gtk", "4.0")
+        gi.require_version("Gdk", "4.0")
         gi.require_version("Adw", "1")
     except ValueError as error:
         pytest.skip(str(error))
-    from gi.repository import Gtk
+    from gi.repository import Gdk, Gtk
 
-    if not Gtk.init_check():
+    if not Gtk.init_check() or Gdk.Display.get_default() is None:
         pytest.skip("GTK display unavailable")
     from project2screen.gui.app import Application
 

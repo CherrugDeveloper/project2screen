@@ -6,6 +6,37 @@
 
 **Fedora 的無線投影診斷與入口**。`p2s` 沿用 GNOME Network Displays 的 Miracast／Chromecast 發送端，不自行實作協定。需要 Python 3.12 以上、桌面工作階段及相容接收端。
 
+## RPM 安裝與快速開始
+
+從 [GitHub Releases](https://github.com/AquilaWei/project2screen/releases/latest) 下載符合 Fedora 44 的 `project2screen-*.noarch.rpm`，在下載目錄執行：
+
+```bash
+sudo dnf install ./project2screen-*.rpm
+p2s-gui
+```
+
+**目前 repo 網址是預留 placeholder，尚未建立遠端或發佈可下載檔案。** RPM 建置與 GUI 功能仍待本階段實機驗收；以下是正式發佈後的安裝方式。
+
+RPM 會安裝 CLI、GUI、桌面入口、圖示及擴充套件。安裝後先登出再登入，接著啟用：
+
+```bash
+gnome-extensions enable project2screen@aquilawei.github.io
+```
+
+再登出／登入後，快速設定應出現「投影螢幕」。擴充套件整合尚待驗證。若使用獨立 zip，可先執行 `gnome-extensions install --force project2screen@aquilawei.github.io.shell-extension.zip`，再依上述方式啟用。
+
+CLI 入口：
+
+```bash
+p2s doctor
+p2s doctor --json
+p2s setup --dry-run
+p2s cast
+p2s cast --stop
+```
+
+## 從原始碼安裝
+
 ```bash
 pip install --user .
 # 或
@@ -29,7 +60,7 @@ p2s cast
 
 ## GNOME 快捷鍵
 
-先安裝 GUI 入口：
+RPM 已提供 GUI 入口；從原始碼安裝時才需要：
 
 ```bash
 mkdir -p ~/.local/share/applications
@@ -104,11 +135,26 @@ p2s-gui
 ![投影主頁](docs/screenshots/gui-main.png)
 ![環境檢查](docs/screenshots/gui-doctor.png)
 
-圖示與 desktop ID 為 `io.github.aquilawei.Project2Screen`。本階段尚未安裝 desktop／圖示到系統，後續 RPM 負責整合；從原始碼手動安裝圖示可執行：
+圖示與 desktop ID 為 `io.github.aquilawei.Project2Screen`。RPM 會安裝 desktop／圖示；從原始碼手動安裝圖示可執行：
 
 ```bash
 mkdir -p ~/.local/share/icons/hicolor/scalable/apps
 cp data/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg ~/.local/share/icons/hicolor/scalable/apps/
 ```
 
-GUI 驗收仍需使用者實測：真實電視掃描／連線／停止、斷線恢復、portal 授權，以及 pkexec 一鍵修正。這次只以 mock 驗證修正流程，沒有執行系統變更。Shell 擴充套件、RPM 與 CI 另行整合。
+GUI 驗收仍需使用者實測：真實電視掃描／連線／停止、斷線恢復、portal 授權，以及 pkexec 一鍵修正。這次只以 mock 驗證修正流程，沒有執行系統變更。Shell 擴充套件仍由其他 worker 開發，整合後需要重建 RPM 驗證。
+
+
+## 重現 Fedora 44 建置
+
+需要已安裝並可使用的 rootless Podman、Python 3 和 tar；腳本會拉取 Fedora 44 映像，僅在容器內安裝建置／執行相依套件，不修改主機系統。
+
+```bash
+packaging/build-rpm.sh
+# 擴充套件尚未整合時，僅供開發驗證：
+packaging/build-rpm.sh --without-extension
+```
+
+產物在 `dist/`（不提交 git）。版號只取自 pyproject，spec 透過 `p2s_version` macro 接收；腳本先建置並跑 RPM `%check`，再啟動另一個乾淨 Fedora 44 容器安裝 RPM，執行 `p2s --version` 與 GUI 匯入驗證。正式 CI 不允許略過擴充套件。
+
+Push／PR 會在 Fedora 44 跑 ruff 與 Xvfb GTK 測試；版本 tag 的 Release workflow 依序檢查 tag／版號、測試、建置 RPM 與 extension zip、乾淨容器安裝驗證、產生 SHA256SUMS，全部成功後才以 CHANGELOG 對應版本段落建立 Release。這些流程尚未在 GitHub 實跑，也沒有推送任何 tag。
