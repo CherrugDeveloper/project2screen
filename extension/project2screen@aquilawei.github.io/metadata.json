@@ -1,0 +1,8 @@
+{
+  "uuid": "project2screen@aquilawei.github.io",
+  "name": "投影螢幕",
+  "description": "在快速設定加入「投影螢幕」按鈕，透過 GNOME Network Displays 投影到電視或接收端。",
+  "shell-version": ["50"],
+  "url": "https://github.com/aquilawei/project2screen",
+  "license": "MIT"
+}
