@@ -15,14 +15,14 @@ All checks passed!
 
 ```text
 $ .venv/bin/ruff format --check .
-24 files already formatted
+26 files already formatted
 ```
 
 ```text
 $ .venv/bin/pytest -q
 ....................................................................ssss [ 70%]
 s.............................                                           [100%]
-97 passed, 5 skipped in 0.06s
+97 passed, 5 skipped in 0.07s
 ```
 
 ```text
@@ -35,7 +35,7 @@ tests/test_gui_widgets.py::test_gui_window_can_be_created_without_host_commands
     value = getattr(proxy, attr)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-102 passed, 1 warning in 0.22s
+102 passed, 1 warning in 0.21s
 ```
 
 以上各 exit code 0。一般 venv 缺少 GI，5 個 widget 測試 skip；載入系統 GI 並允許桌面存取後全數執行。唯一 warning 來自系統 PyGObject 的 deprecated GLib override。所有特權設定與投影仍使用 mock。
@@ -58,27 +58,55 @@ CI 設定 Fedora 44、系統 GI／GTK／Adw、Xvfb 和 session D-Bus。Release �
 
 `packaging/release-notes.py` 只擷取 CHANGELOG 中匹配的版本段落，缺少或空白時失敗；已測試不會混入 Unreleased 或其他版本。
 
-## RPM 建置
+## 完整 RPM 與擴充套件打包（整合 f6aa6e6 後）
 
-已核准在 sandbox 外使用 rootless Podman 拉取 `registry.fedoraproject.org/fedora:44`。所有 dnf 安裝均在容器內，沒有修改主機系統。spec 使用 [Fedora pyproject-rpm-macros](https://packages.fedoraproject.org/pkgs/pyproject-rpm-macros/pyproject-rpm-macros/)；版本由腳本讀取 pyproject 後以 p2s_version macro 傳入。預設必須整合 extension 才能建置，本次明確使用 --without-extension。
-
-初次嘗試的問題已修正並重跑：
-
-1. 容器沒有 display 時 Gtk.init_check 仍可回傳成功，widget fixture 在 application registration 失敗；現在另外檢查 Gdk.Display.get_default，無 display 時 skip。
-2. 關閉弱相依後，pyproject macros 的 pip 缺失；明確安裝 python3-pip。
-3. 最小安裝缺少 Cairo typelib；明確加入 gobject-introspection 為 build/runtime dependency，CI 也明確安裝。
-
-最後成功執行：
+已在 Fedora 44 容器安裝 gnome-shell / unzip，再執行指定的 pack 指令，避開主機 gnome-extensions SIGSEGV。release.yml 直接呼叫同一支 build-rpm.sh，因此 CI 也在 Fedora 44 容器打包 zip，不使用主機 packer。
 
 ```bash
-packaging/build-rpm.sh --without-extension > /tmp/p2s-rpm-build.log 2>&1
+packaging/build-rpm.sh > /tmp/p2s-full-build.log 2>&1
 ```
 
-exit 0。完整建置 log 留在本機 /tmp，不納入版本控制；以下只保留關鍵輸出：
+完整 log 只留在 /tmp，不提交；以下保留關鍵驗證輸出。產物位於忽略的 dist/，版本維持 0.1.0。未修改 extension/、未安裝主機 RPM、未新增 tag 或 push。
+
 
 ```text
-Warning: skipped OpenPGP checks for 1 package from repository: @commandline
-Complete!
+$ rpm -qp --requires dist/project2screen-0.1.0-1.fc44.noarch.rpm
+/usr/bin/python3
+gnome-network-displays
+gobject-introspection
+gtk4
+libadwaita
+polkit
+python(abi) = 3.14
+python3-gobject
+rpmlib(CompressedFileNames) <= 3.0.4-1
+rpmlib(FileDigests) <= 4.6.0-1
+rpmlib(PartialHardlinkSets) <= 4.0.4-1
+rpmlib(PayloadFilesHavePrefix) <= 4.0-1
+rpmlib(PayloadIsZstd) <= 5.4.18-1
+```
+
+```text
+$ rpm -qpl dist/project2screen-0.1.0-1.fc44.noarch.rpm | rg gnome-shell/extensions
+/usr/share/gnome-shell/extensions/project2screen@aquilawei.github.io
+/usr/share/gnome-shell/extensions/project2screen@aquilawei.github.io/extension.js
+/usr/share/gnome-shell/extensions/project2screen@aquilawei.github.io/metadata.json
+```
+
+```text
+$ unzip -l dist/project2screen@aquilawei.github.io.shell-extension.zip
+Archive:  dist/project2screen@aquilawei.github.io.shell-extension.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      309  11-03-2026 20:22   metadata.json
+    10030  11-03-2026 20:22   extension.js
+---------                     -------
+    10339                     2 files
+```
+
+完整建置與乾淨容器安裝 exit 0；RPM %check 為 97 passed、5 skipped（容器無 display）。乾淨 Fedora 44 容器 smoke test 原始結尾：
+
+```text
 ++ p2s --version
 + test 0.1.0 = 0.1.0
 + p2s --version
@@ -86,31 +114,10 @@ Complete!
 + python3 -c 'import project2screen.gui; import project2screen.gui.app'
 ```
 
-產物為 `dist/project2screen-0.1.0-1.fc44.noarch.rpm`，未提交二進位。spec `%check` 成功，97 個測試通過、5 個無 display 的 widget 測試 skip。清潔容器的 GUI 匯入額外包含 `project2screen.gui.app`，確保 Gtk／Adw／GI 相依也能載入。
+CLI 版本及 GUI（包含 Gtk/Adw）匯入均成功。兩個容器結束後移除，未修改主機套件。
 
-`rpm -qlp` 與 `rpm -qp --requires` 檢查確認套件包含兩個 /usr/bin 入口、.desktop、SVG、LICENSE，並有指定的 runtime Requires（另明確加入最小容器需要的 gobject-introspection）。檔案清單節錄：
+## 剩餘限制
 
-```text
-/usr/bin/p2s
-/usr/bin/p2s-gui
-/usr/lib/python3.14/site-packages/project2screen-0.1.0.dist-info/licenses/LICENSE
-/usr/share/applications/io.github.aquilawei.Project2Screen.desktop
-/usr/share/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg
-/usr/share/licenses/project2screen/LICENSE
-```
-
-未指定略過選項時，尚未整合的來源會安全失敗，不產生正式缺件 RPM：
-
-```text
-$ packaging/build-rpm.sh
-Extension missing; integrate it first or explicitly use --without-extension
-exit=1
-```
-
-## 剩餘風險與後續
-
-- README 與 spec 的 `https://github.com/AquilaWei/project2screen` 是使用者指定的 placeholder；尚未建立遠端、上傳檔案或公開下載。
-- 擴充套件不在工作區，因此本次 RPM 不含 extension；zip 未建置，extension 安裝／啟用也未驗證。PM 整合後須以預設 build-rpm.sh 重新建置，確認整個目錄被安裝並實測 zip。
-- GitHub workflow 只有 YAML 語法檢查，沒有 actionlint 或實際 Actions 執行；GitHub 權限、artifact 傳遞與 release 仍待遠端授權後驗證。
-- 容器測試不代表 GUI 真實投影、GNOME 快速設定或 pkexec 操作已驗收；不在主機安裝 RPM，也未執行任何主機特權設定。
-- 新截圖僅反映空清單提示修正，電視端到端驗收仍由使用者執行。
+- actionlint 未安裝，僅 YAML 語法檢查通過；沒有遠端 repo，GitHub Actions / Release 沒有實際執行。
+- GitHub 網址仍為指定 placeholder https://github.com/AquilaWei/project2screen。
+- 容器 smoke test 不等於真實電視投影、快速設定啟用或 pkexec 實機驗收；這些仍由使用者驗收。

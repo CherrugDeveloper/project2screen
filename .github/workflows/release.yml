@@ -31,14 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install container engine and extension packer
+      - name: Install container engine
         run: |
           sudo apt-get update
-          sudo apt-get install -y podman gnome-shell
+          sudo apt-get install -y podman
       - name: Build RPM and verify clean Fedora installation
         run: packaging/build-rpm.sh
-      - name: Pack extension
-        run: gnome-extensions pack extension/project2screen@aquilawei.github.io --out-dir dist/
       - name: Extract release notes and checksums
         env:
           RELEASE_TAG: ${{ github.ref_name }}

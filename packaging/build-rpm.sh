@@ -31,12 +31,20 @@ podman run --rm --security-opt label=disable \
     -v "$stage_dir:/input:ro" -v "$repo_dir/dist:/output:rw" \
     registry.fedoraproject.org/fedora:44 bash -euxo pipefail -c '
         dnf --setopt=install_weak_deps=False install -y rpm-build python3-devel python3-pip pyproject-rpm-macros python3-hatchling \
-            python3-pytest python3-gobject gobject-introspection gtk4 libadwaita
+            python3-pytest python3-gobject gobject-introspection gtk4 libadwaita gnome-shell unzip
         mkdir -p /root/rpmbuild/SOURCES /root/rpmbuild/SPECS
         cp /input/*.tar.gz /root/rpmbuild/SOURCES/
         cp /input/*.spec /root/rpmbuild/SPECS/
         rpmbuild -ba --define "p2s_version $1" "${@:2}" /root/rpmbuild/SPECS/project2screen.spec
         cp /root/rpmbuild/RPMS/noarch/*.rpm /output/
+        if [[ ${2:-} != --without ]]; then
+            tar -xzf /input/project2screen-"$1".tar.gz -C /tmp
+            cd /tmp/project2screen-"$1"
+            mkdir -p dist
+            gnome-extensions pack extension/project2screen@aquilawei.github.io --out-dir dist/
+            unzip -l dist/*.zip
+            cp dist/*.zip /output/
+        fi
     ' bash "$version" "${rpm_options[@]}"
 # A second clean container proves runtime dependencies are supplied by the RPM, not the builder.
 podman run --rm --security-opt label=disable -v "$repo_dir/dist:/packages:ro" \
