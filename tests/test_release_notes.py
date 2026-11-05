@@ -23,3 +23,7 @@ def test_release_notes_missing_version_blocks_publication():
 def test_release_notes_empty_section_blocks_publication():
     with pytest.raises(ValueError, match="No release notes"):
         release_notes("## 1.2.3\n\n## 1.2.2\nold", "1.2.3")
+
+
+def test_release_notes_accepts_bracketed_version_with_date():
+    assert release_notes("## [0.2.0] - 2026-11-05\n- GUI\n", "0.2.0") == "- GUI\n"
