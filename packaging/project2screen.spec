@@ -68,5 +68,7 @@ cp -a extension/project2screen@aquilawei.github.io \
 %endif
 
 %changelog
+* Thu Nov 05 2026 AquilaWei - 0.2.0-1
+- Ship GTK application and GNOME quick settings extension with CLI diagnostics.
 * Tue Nov 03 2026 AquilaWei
 - Initial Fedora packaging with shared CLI and GTK interface.

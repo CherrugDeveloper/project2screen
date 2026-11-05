@@ -1,6 +1,6 @@
 # Project2Screen
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -84,15 +84,15 @@ p2s cast
 p2s cast --stop
 ```
 
-## GitHub Releases 安裝（發佈後）
+## GitHub Releases 安裝
 
-發佈後從 [GitHub Releases](https://github.com/AquilaWei/project2screen/releases/latest) 下載 Fedora 44 RPM，在下載目錄執行：
+從 [GitHub Releases](https://github.com/AquilaWei/project2screen/releases/latest) 下載 Fedora 44 RPM，在下載目錄執行：
 
 ```bash
 sudo dnf install ./project2screen-*.rpm
 ```
 
-再依上方步驟檢查與啟用擴充套件。網址目前為預留位置，尚無公開發行檔案。獨立 zip 可先安裝，再啟用並登出登入：
+再依上方步驟檢查與啟用擴充套件。獨立 zip 可先安裝，再啟用並登出登入：
 
 ```bash
 gnome-extensions install --force project2screen@aquilawei.github.io.shell-extension.zip
@@ -171,4 +171,4 @@ packaging/build-rpm.sh
 
 產物在 `dist/`（不提交 git）。版號只取自 pyproject，spec 透過 `p2s_version` macro 接收；腳本先建置並跑 RPM `%check`，再啟動另一個乾淨 Fedora 44 容器安裝 RPM，執行 `p2s --version` 與 GUI 匯入驗證。正式 CI 不允許略過擴充套件。
 
-Push／PR 會在 Fedora 44 跑 ruff 與 Xvfb GTK 測試；版本 tag 的 Release workflow 依序檢查 tag／版號、測試、建置 RPM 與 extension zip、乾淨容器安裝驗證、產生 SHA256SUMS，全部成功後才以 CHANGELOG 對應版本段落建立 Release。這些流程尚未在 GitHub 實跑，也沒有推送任何 tag。
+Push／PR 會在 Fedora 44 跑 ruff 與 Xvfb GTK 測試；版本 tag 的 Release workflow 依序檢查 tag／版號、測試、建置 RPM 與 extension zip、乾淨容器安裝驗證、產生 SHA256SUMS，全部成功後才以 CHANGELOG 對應版本段落建立 Release。
