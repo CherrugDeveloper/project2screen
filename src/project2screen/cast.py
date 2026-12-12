@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Protocol
 
+from . import _
 from .doctor import installed
 from .runner import Runner
 from .status import ReceiverStatus
@@ -59,11 +60,11 @@ class GnomeBackend:
             ["busctl", "--user", "--json=short", "get-property", BUS, PATH, BUS, "Displays"]
         )
         if result.returncode:
-            raise RuntimeError(result.stderr or "Manager D-Bus 不可用")
+            raise RuntimeError(result.stderr or "Manager D-Bus unavailable")
         try:
             displays = json.loads(result.stdout)["data"]
             if not isinstance(displays, list):
-                raise TypeError("Displays 必須是陣列")
+                raise TypeError("Displays must be an array")
             for display in displays:
                 for field, expected in (
                     ("uuid", str),
@@ -72,10 +73,10 @@ class GnomeBackend:
                     ("state", int),
                 ):
                     if type(display[field]["data"]) is not expected:
-                        raise TypeError(f"Displays.{field} 型別錯誤")
+                        raise TypeError(f"Displays.{field} type error")
             return displays
         except (KeyError, TypeError, json.JSONDecodeError) as error:
-            raise RuntimeError(f"Manager D-Bus 回覆格式無法解析: {error}") from error
+            raise RuntimeError(_("Errore di analisi della risposta Manager D-Bus: {error}").format(error=error)) from error
 
     def discover(self) -> list[Receiver]:
         """Probe interface first; only absence uses UI fallback, malformed replies fail."""
@@ -85,7 +86,9 @@ class GnomeBackend:
         if result.returncode or "StartStream" not in result.stdout:
             return [
                 Receiver(
-                    "ui", "GNOME Network Displays UI（在視窗掃描與選擇）", "Miracast / Chromecast"
+                    "ui",
+                    _("GNOME Network Displays UI (in window scan and select)"),
+                    "Miracast / Chromecast",
                 )
             ]
         displays = self._property()
@@ -101,12 +104,12 @@ class GnomeBackend:
                 for d in displays
             ]
         except (KeyError, TypeError, json.JSONDecodeError) as error:
-            raise RuntimeError(f"Manager D-Bus 回覆格式無法解析: {error}") from error
+            raise RuntimeError(_("Errore di analisi della risposta Manager D-Bus: {error}").format(error=error)) from error
 
     def _call(self, method: str, value: str) -> None:
         result = self.runner.run(["busctl", "--user", "call", BUS, PATH, BUS, method, "s", value])
         if result.returncode:
-            raise RuntimeError(result.stderr or result.stdout or f"{method} 失敗")
+            raise RuntimeError(result.stderr or result.stdout or f"{method} failed")
 
     def start(self, receiver: Receiver) -> None:
         """Activate the desktop entry; later GUI failures remain visible in its UI."""
@@ -116,11 +119,13 @@ class GnomeBackend:
         rpm = installed(self.runner.run(["rpm", "-q", "gnome-network-displays"]))
         flatpak = installed(self.runner.run(["flatpak", "info", "org.gnome.NetworkDisplays"]))
         if not (rpm or flatpak):
-            raise RuntimeError("未安裝 GNOME Network Displays；請先執行 p2s setup --dry-run")
+            raise RuntimeError(
+                _("GNOME Network Displays not installed; run 'p2s setup --dry-run' first")
+            )
         # Desktop activation returns immediately; later GUI failures remain visible in the UI.
         result = self.runner.run(["gtk-launch", "org.gnome.NetworkDisplays"])
         if result.returncode:
-            raise RuntimeError(result.stderr or "無法啟動投影 UI")
+            raise RuntimeError(result.stderr or _("Cannot launch projection UI"))
 
     def stop(self) -> None:
         """Stop upstream transient stream units; older UI builds require manual disconnect."""
@@ -128,7 +133,8 @@ class GnomeBackend:
         active = [d for d in displays if d["state"]["data"] in ACTIVE_STATES]
         for display in active:
             self._call(
-                "StopStream", f"gnome-network-displays-stream-{display['uuid']['data']}.service"
+                "StopStream",
+                f"gnome-network-displays-stream-{display['uuid']['data']}.service",
             )
 
     def status(self) -> ReceiverStatus:
@@ -152,5 +158,5 @@ class GnomeBackend:
                         ),
                     )
         if any(d["state"]["data"] not in {0, *ACTIVE_STATES, ERROR_STATE} for d in displays):
-            raise RuntimeError("Manager 回傳未知的接收端狀態")
+            raise RuntimeError(_("Unknown receiver state returned by Manager"))
         return ReceiverStatus()

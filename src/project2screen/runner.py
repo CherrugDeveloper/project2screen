@@ -5,6 +5,8 @@ import subprocess
 from dataclasses import dataclass
 from typing import Protocol
 
+from . import _
+
 
 @dataclass(frozen=True)
 class Result:
@@ -47,7 +49,11 @@ class SystemRunner:
         try:
             return subprocess.run(args).returncode
         except OSError as error:
-            raise RuntimeError(f"無法執行指令 {shlex.join(args)}: {error}") from error
+            raise RuntimeError(
+                _("Cannot execute command {args}: {error}").format(
+                    args=shlex.join(args), error=error
+                )
+            ) from error
 
     def run_privileged(self, args: list[str]) -> int:
         """Authorize without a shell; capture errors with no download deadline."""
@@ -55,11 +61,19 @@ class SystemRunner:
         try:
             result = subprocess.run(command, capture_output=True, text=True)
         except OSError as error:
-            raise RuntimeError(f"無法執行指令 {shlex.join(command)}: {error}") from error
-        if result.returncode:
             raise RuntimeError(
-                f"設定失敗 (exit code {result.returncode}): {shlex.join(command)}\n"
-                f"{result.stderr or result.stdout}"
+                _("Cannot execute command {args}: {error}").format(
+                    args=shlex.join(command), error=error
+                )
+            ) from error
+        if result.returncode:
+            output = result.stderr or result.stdout
+            raise RuntimeError(
+                _("Setup failed (exit code {code}): {args}\n{output}").format(
+                    code=result.returncode,
+                    args=shlex.join(command),
+                    output=output,
+                )
             )
         return result.returncode
 
@@ -75,5 +89,5 @@ def privileged_command(args: list[str]) -> list[str]:
     ):
         command = ["pkexec", "/usr/bin/firewall-cmd", *args[1:]]
     else:
-        raise ValueError("GUI 僅允許套件安裝與防火牆開埠指令")
+        raise ValueError(_("GUI only allows package installation and firewall port opening commands"))
     return command

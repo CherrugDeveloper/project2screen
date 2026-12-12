@@ -11,6 +11,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
+from .. import _
 from ..cast import Receiver  # noqa: E402
 from ..runner import SystemRunner, privileged_command  # noqa: E402
 from ..service import DiagnosticsService, default_receivers  # noqa: E402
@@ -24,7 +25,9 @@ class Window(Adw.ApplicationWindow):
 
     def __init__(self, application, receivers=None, diagnostics=None):
         """Inject services for UI tests; widget construction performs no host I/O."""
-        super().__init__(application=application, title="Project2Screen · 投影螢幕")
+        super().__init__(
+            application=application, title=_("Project2Screen · Wireless Display")
+        )
         self.set_default_size(760, 640)
         runner = SystemRunner()
         self.receivers = receivers or default_receivers(runner)
@@ -51,42 +54,53 @@ class Window(Adw.ApplicationWindow):
 
     def _build_main(self):
         page = self._page()
-        page.append(Gtk.Label(label="選擇接收端", xalign=0, css_classes=["title-1"]))
-        page.append(Gtk.Label(label="電視須開啟 Miracast 或 Chromecast 接收模式。", xalign=0))
+        page.append(Gtk.Label(label=_("Select Receiver"), xalign=0, css_classes=["title-1"]))
+        page.append(
+            Gtk.Label(
+                label=_("TV must have Miracast or Chromecast receiver mode enabled."),
+                xalign=0,
+            )
+        )
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, vexpand=True)
-        self.listbox.connect("row-selected", lambda *_: self._render())
+        self.listbox.connect("row-selected", lambda *args: self._render())
         scroll = Gtk.ScrolledWindow(vexpand=True, child=self.listbox)
         self.receiver_view = Gtk.Stack(vexpand=True)
         self.receiver_view.add_named(scroll, "receivers")
-        self.empty_page = Adw.StatusPage(title="尚未發現接收端", icon_name="video-display-symbolic")
+        self.empty_page = Adw.StatusPage(
+            title=_("No receivers found"), icon_name="video-display-symbolic"
+        )
         self.receiver_view.add_named(self.empty_page, "empty")
         page.append(self.receiver_view)
         actions = Gtk.Box(spacing=12)
-        self.scan = self._button("重新掃描", self._scan, actions)
-        self.connect_button = self._button("連線", self._start, actions)
-        self.disconnect = self._button("中斷", self._stop, actions)
+        self.scan = self._button(_("Rescan"), self._scan, actions)
+        self.connect_button = self._button(_("Connect"), self._start, actions)
+        self.disconnect = self._button(_("Disconnect"), self._stop, actions)
         page.append(actions)
-        self.fallback = Gtk.Button(label="開啟 GNOME Network Displays")
+        self.fallback = Gtk.Button(label=_("Open GNOME Network Displays"))
         self.fallback.connect("clicked", self._fallback)
         page.append(self.fallback)
         self.status_label = Gtk.Label(xalign=0, wrap=True, selectable=True)
         page.append(self.status_label)
-        self.stack.add_titled(page, "main", "投影螢幕")
+        self.stack.add_titled(page, "main", _("Wireless Display"))
 
     def _build_doctor(self):
         doctor = self._page()
-        doctor.append(Gtk.Label(label="環境檢查", xalign=0, css_classes=["title-1"]))
+        doctor.append(Gtk.Label(label=_("Environment Check"), xalign=0, css_classes=["title-1"]))
         self.check_text = Gtk.Label(
-            label="按下檢查以取得環境資訊。", xalign=0, yalign=0, wrap=True, selectable=True
+            label=_("Press check to get environment information."),
+            xalign=0,
+            yalign=0,
+            wrap=True,
+            selectable=True,
         )
         doctor.append(Gtk.ScrolledWindow(vexpand=True, child=self.check_text))
         actions = Gtk.Box(spacing=12)
-        self.check_button = self._button("重新檢查", self._doctor, actions)
-        self.fix_button = self._button("一鍵修正", self._confirm, actions)
+        self.check_button = self._button(_("Re-check"), self._doctor, actions)
+        self.fix_button = self._button(_("One-click Fix"), self._confirm, actions)
         doctor.append(actions)
         self.doctor_status = Gtk.Label(xalign=0, wrap=True)
         doctor.append(self.doctor_status)
-        self.stack.add_titled(doctor, "doctor", "環境檢查")
+        self.stack.add_titled(doctor, "doctor", _("Environment Check"))
 
     @staticmethod
     def _page():
@@ -131,7 +145,7 @@ class Window(Adw.ApplicationWindow):
         self._render()
         return GLib.SOURCE_REMOVE
 
-    def _scan(self, *_):
+    def _scan(self, *args):
         self._submit("scan", lambda: tuple(self.receivers.discover()), self._scanned)
 
     def _scanned(self, receivers):
@@ -151,7 +165,7 @@ class Window(Adw.ApplicationWindow):
         if self.model.receivers:
             self.listbox.select_row(self.listbox.get_row_at_index(0))
 
-    def _start(self, *_):
+    def _start(self, *args):
         row = self.listbox.get_selected_row()
         if row is None:
             return
@@ -163,22 +177,28 @@ class Window(Adw.ApplicationWindow):
             self.model,
             operation="",
             state="connecting",
-            detail="已送出連線要求，等待接收端與分享授權…",
+            detail=_("Connection request sent, waiting for receiver and sharing authorization…"),
         )
 
-    def _stop(self, *_):
+    def _stop(self, *args):
         self._submit("stop", self.receivers.stop, self._stopped)
 
     def _stopped(self, _):
-        self.model = replace(self.model, operation="", detail="已送出停止要求，等待狀態確認…")
+        self.model = replace(
+            self.model,
+            operation="",
+            detail=_("Stop request sent, waiting for status confirmation…"),
+        )
 
-    def _fallback(self, *_):
+    def _fallback(self, *args):
         receiver = Receiver("ui", "GNOME Network Displays", "Miracast / Chromecast")
         self._submit("start", lambda: self.receivers.start(receiver), self._opened)
 
     def _opened(self, _):
         self.model = replace(
-            self.model, operation="", detail="請在 GNOME Network Displays 掃描與停止投影"
+            self.model,
+            operation="",
+            detail=_("Scan and stop casting in GNOME Network Displays"),
         )
 
     def _poll(self):
@@ -195,11 +215,11 @@ class Window(Adw.ApplicationWindow):
     def _reported(self, status):
         self.model = self.model.reported(status)
 
-    def _page_changed(self, *_):
+    def _page_changed(self, *args):
         if self.stack.get_visible_child_name() == "doctor" and not self.model.checks:
             self._doctor()
 
-    def _doctor(self, *_):
+    def _doctor(self, *args):
         diagnostics = self.diagnostics
 
         def check():
@@ -214,12 +234,12 @@ class Window(Adw.ApplicationWindow):
         self.check_text.set_text(
             "\n\n".join(
                 f"[{c.status}] {c.name}\n{c.detail}"
-                + (f"\n修正參考：{c.fix_command}" if c.fix_command else "")
+                + (f"\nFix reference: {c.fix_command}" if c.fix_command else "")
                 for c in self.model.checks
             )
         )
 
-    def _confirm(self, *_):
+    def _confirm(self, *args):
         commands = tuple(tuple(c) for c in self.model.commands)
         if not commands or self.model.operation:
             return
@@ -227,11 +247,11 @@ class Window(Adw.ApplicationWindow):
         text = "\n".join(shlex.join(privileged_command(list(c[1:]))) for c in commands)
         dialog = Adw.MessageDialog(
             transient_for=self,
-            heading="確認修正環境？",
-            body=text + "\n\n會要求管理員授權，失敗時立即停止。",
+            heading=_("Confirm environment fix?"),
+            body=text + _("\n\nAdministrator authorization will be required. Failures will stop immediately."),
         )
-        dialog.add_response("cancel", "取消")
-        dialog.add_response("apply", "執行修正")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("apply", _("Apply fix"))
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
         dialog.connect(
@@ -248,7 +268,12 @@ class Window(Adw.ApplicationWindow):
         )
 
     def _fixed(self, _):
-        self.model = replace(self.model, operation="", commands=(), detail="修正完成，請重新檢查")
+        self.model = replace(
+            self.model,
+            operation="",
+            commands=(),
+            detail=_("Fix completed, please re-check"),
+        )
 
     def _render(self):
         self.empty_page.set_description(self.model.empty_description)
@@ -264,7 +289,7 @@ class Window(Adw.ApplicationWindow):
         self.status_label.set_text(self.model.detail)
         self.doctor_status.set_text(self.model.detail)
 
-    def _close(self, *_):
+    def _close(self, *args):
         if self.model.operation == "fix":
             return True  # Do not abandon privileged setup while it is still running.
         self.closed = True

@@ -4,6 +4,8 @@ import os
 import re
 from dataclasses import dataclass
 
+from . import _
+
 from .runner import Result, Runner
 
 
@@ -49,28 +51,38 @@ def probe(
     """Keep command failures visible instead of treating empty output as capability."""
     result = runner.run(args)
     ok = result.returncode == 0 and predicate(result.stdout)
-    detail = (result.stdout or result.stderr).strip() or "沒有輸出"
+    detail = (result.stdout or result.stderr).strip() or "Nessun output"
     if ok:
-        detail = "檢查通過"
+        detail = "Controllo completato"
     if "AccessDenied" in detail or "not authorized" in detail:
-        return CheckResult(name, "WARN", detail + "；無權讀取，不能判定 P2P 狀態")
+        return CheckResult(
+            name,
+            "WARN",
+            detail + _("; Accesso negato, impossibile determinare lo stato P2P"),
+        )
     return CheckResult(name, "OK" if ok else failure, detail, "" if ok else fix)
 
 
 def doctor(runner: Runner, session: str | None = None) -> list[CheckResult]:
     """Collect independent evidence; no probe changes system configuration."""
     checks = [
-        probe(runner, "Wi-Fi P2P modes", ["iw", "list"], supports_p2p, "sudo dnf install iw"),
         probe(
             runner,
-            "NetworkManager P2P device",
+            _("Modalità P2P Wi-Fi"),
+            ["iw", "list"],
+            supports_p2p,
+            "sudo dnf install iw",
+        ),
+        probe(
+            runner,
+            _("Dispositivo NetworkManager P2P"),
             ["nmcli", "-t", "-f", "TYPE", "device"],
             has_p2p_device,
             "sudo dnf install NetworkManager-wifi wpa_supplicant",
         ),
         probe(
             runner,
-            "NetworkManager",
+            _("NetworkManager"),
             ["nmcli", "-t", "-f", "STATE", "general"],
             lambda s: (
                 s.strip()
@@ -80,7 +92,7 @@ def doctor(runner: Runner, session: str | None = None) -> list[CheckResult]:
         ),
         probe(
             runner,
-            "wpa_supplicant P2P",
+            _("wpa_supplicant P2P"),
             [
                 "gdbus",
                 "call",
@@ -103,15 +115,15 @@ def doctor(runner: Runner, session: str | None = None) -> list[CheckResult]:
     kind = os.environ.get("XDG_SESSION_TYPE", "") if session is None else session
     checks.append(
         CheckResult(
-            "Session",
+            _("Sessione"),
             "OK" if kind == "wayland" else "WARN",
-            kind or "XDG_SESSION_TYPE 未設定；請在桌面工作階段執行",
+            kind or _("XDG_SESSION_TYPE non impostata; esegui in una sessione desktop"),
         )
     )
     checks.append(
         probe(
             runner,
-            "ScreenCast portal",
+            _("Portal ScreenCast"),
             [
                 "gdbus",
                 "introspect",
@@ -134,27 +146,27 @@ def media_checks(runner: Runner) -> list[CheckResult]:
     flatpak = installed(runner.run(["flatpak", "info", "org.gnome.NetworkDisplays"]))
     checks = [
         CheckResult(
-            "GNOME Network Displays",
+            _("GNOME Network Displays"),
             "OK" if rpm or flatpak else "FAIL",
-            "rpm" if rpm else "Flatpak" if flatpak else "尚未安裝",
+            "rpm" if rpm else "Flatpak" if flatpak else "Non installato",
             "" if rpm or flatpak else "sudo dnf install gnome-network-displays",
         )
     ]
     for label, elements, packages in [
         (
-            "H264 encoder",
+            _("Codec H264 encoder"),
             ["x264enc", "openh264enc", "vah264enc", "vaapih264enc"],
             "gstreamer1-plugin-openh264",
         ),
-        ("MPEG-TS mux", ["mpegtsmux"], "gstreamer1-plugins-bad-free"),
-        ("PipeWire source", ["pipewiresrc"], "pipewire-gstreamer"),
+        (_("MPEG-TS mux"), ["mpegtsmux"], "gstreamer1-plugins-bad-free"),
+        (_("PipeWire source"), ["pipewiresrc"], "pipewire-gstreamer"),
     ]:
         found = [e for e in elements if installed(runner.run(["gst-inspect-1.0", e]))]
         checks.append(
             CheckResult(
                 label,
                 "OK" if found else "WARN" if flatpak else "FAIL",
-                ", ".join(found) or "主機缺少元件；Flatpak 內元件須由 UI 驗證",
+                ", ".join(found) or _("Componenti mancanti su host; codec sandbox Flatpak da verificare tramite UI"),
                 "" if found else f"sudo dnf install {packages}",
             )
         )
@@ -172,7 +184,7 @@ def firewall_checks(runner: Runner) -> list[CheckResult]:
             ok = result.returncode == 0 and port_allowed(result.stdout, port)
             checks.append(
                 CheckResult(
-                    f"Firewall {'permanent' if permanent else 'runtime'} {port}",
+                    f"Firewall {'permanente' if permanent else 'runtime'} {port}",
                     "OK" if ok else "WARN",
                     result.stdout.strip() or result.stderr.strip(),
                     "" if ok else "sudo " + " ".join([*args, f"--add-port={port}"]),
@@ -181,9 +193,9 @@ def firewall_checks(runner: Runner) -> list[CheckResult]:
     # wfd-client.c queries wfd_client_rtp_ports; sink-selected UDP ports are not fixed.
     checks.append(
         CheckResult(
-            "RTP UDP",
+            _("Porta UDP RTP"),
             "WARN",
-            "RTP/RTCP UDP 埠由接收端協商；無固定可預開埠。請實測防火牆與 P2P zone。",
+            _("Le porte RTP/RTCP UDP vengono negate dal ricevitore; non ci sono porte fisse da aprire."),
         )
     )
     return checks

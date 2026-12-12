@@ -1,8 +1,10 @@
-# 交付驗證
+# Verifica consegna
 
-命令在 repository 根目錄執行。已建立 `.venv`，以 `.venv/bin/pip install -e '.[dev]'` 安裝成功；第一次 sandbox 內因 DNS 失敗，經核准在 sandbox 外重試成功。未執行任何 sudo 系統變更。
+I comandi vengono eseguiti nella directory principale del repository.
 
-## 自動化測試原始輸出（PM 修正後）
+Si è creato `.venv`, installazione con successo tramite `.venv/bin/pip install -e '.[dev]'`; il primo test in sandbox è fallito per DNS, riuscito esternamente dopo approvazione. Nessun cambiamento di sistema>sudo è stato eseguito.
+
+## Output test automatizzati (dopo correzioni PM)
 
 ```text
 $ .venv/bin/ruff check .
@@ -20,20 +22,20 @@ $ .venv/bin/pytest -q
 56 passed in 0.06s
 ```
 
-以上三項 exit code 均為 0。所有 subprocess 互動執行以 mock 驗證，未實際執行 sudo/dnf 安裝。下方 Fedora 輸出保留初次交付的實測結果，本次沒有重跑實機診斷或投影。
+I tre comandi sopra hanno tutti exit code 0. Tutti i subprocess esecuzione interattiva sono verificati con mock, senza installazioni sudo/dnf reali. L'output Fedora qui sotto conserva i risultati reali del primo recapito, questa volta non sono stati ripresi test diagnostici/proiezione in hardware reale.
 
-## Fedora 實際輸出
+## Output reale su Fedora
 
-sandbox 內 D-Bus/netlink 被拒絕；以下是核准在 sandbox 外執行的唯讀命令。
+Sandbox ha D-Bus/netlink negati; i comandi qui sotto sono approvati eseguiti fuori sandbox.
 
 ```text
 $ .venv/bin/p2s doctor
-[OK] Wi-Fi P2P modes: 檢查通過
-[OK] NetworkManager P2P device: 檢查通過
-[OK] NetworkManager: 檢查通過
-[WARN] wpa_supplicant P2P: Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Sender is not authorized to send message；無權讀取，不能判定 P2P 狀態
-[FAIL] GNOME Network Displays: 尚未安裝
-  修正參考：sudo dnf install gnome-network-displays
+[OK] Wi-Fi P2P modes: controlli passati
+[OK] NetworkManager P2P device: controlli passati
+[OK] NetworkManager: controlli passati
+[WARN] wpa_supplicant P2P: Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Sender is not authorized to send message；accesso negato, impossibile determinare P2P capabilities
+[FAIL] GNOME Network Displays: non installato
+  riferimento correzione:sudo dnf install gnome-network-displays
 [OK] H264 encoder: openh264enc, vah264enc
 [OK] MPEG-TS mux: mpegtsmux
 [OK] PipeWire source: pipewiresrc
@@ -41,9 +43,9 @@ $ .venv/bin/p2s doctor
 [OK] Firewall runtime 7250/tcp: 1025-65535/tcp 1025-65535/udp
 [OK] Firewall permanent 7236/tcp: 1025-65535/tcp 1025-65535/udp
 [OK] Firewall permanent 7250/tcp: 1025-65535/tcp 1025-65535/udp
-[WARN] RTP UDP: RTP/RTCP UDP 埠由接收端協商；無固定可預開埠。請實測防火牆與 P2P zone。
+[WARN] RTP UDP: RTP/RTCP UDP port negoziato con ricevitore; nessun port fisso da aprire. Per favore test firewall e P2P zone.
 [OK] Session: wayland
-[OK] ScreenCast portal: 檢查通過
+[OK] ScreenCast portal: controlli passati
 exit=1
 ```
 
@@ -53,30 +55,30 @@ sudo dnf install gnome-network-displays
 exit=0
 ```
 
-## 控制介面查證
+## Verifica interfaccia controllo
 
-以 `git clone --depth 1 https://github.com/GNOME/gnome-network-displays.git /tmp/p2s-upstream` 取得 GNOME 官方唯讀 mirror，`git rev-parse HEAD` 為 `da8f4de9e87c64c37cb2d70720d876c2b4045f98`。以 rg 搜尋 GOption、application、D-Bus、port，再閱讀下列原始碼：
+Con `git clone --depth 1 https://github.com/GNOME/gnome-network-displays.git /tmp/p2s-upstream` si ottiene il mirror GNOME ufficiale read-only, `git rev-parse HEAD` è `da8f4de9e87c64c37cb2d70720d876c2b4045f98`. Con ricerca per GOption, application, D-Bus, port, si legge il codice sorgente:
 
-- [app/main.c](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/app/main.c)：一般 GtkApplication 啟動，未註冊接收端選擇／開始／停止 CLI 選項。
-- [Manager XML](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/org.gnome.NetworkDisplays.Manager.xml)：Displays (aa{sv})、StartStream(UUID) → unit、StopStream(unit)。protocol 1/2 為 Miracast，3 為 Chromecast。
-- [nd-manager.c](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/nd-manager.c)：session bus `org.gnome.NetworkDisplays.Manager`，物件 `/org/gnome/NetworkDisplays/Manager`；串流 unit 命名為 `gnome-network-displays-stream-<uuid>.service`。
-- [wfd-server.c](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/wfd/wfd-server.c)：RTSP TCP 7236；nd-wfd-mice-provider.c 是 TCP 7250 信令；wfd-client.c 查詢 `wfd_client_rtp_ports`，RTP UDP 是接收端協商值，並非固定 5000/5001。
+- [app/main.c](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/app/main.c): avvio generale GtkApplication, non registra opzioni CLI per selezione/avvio/stop ricevitore.
+- [Manager XML](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/org.gnome.NetworkDisplays.Manager.xml): Displays (aa{sv}), StartStream(UUID) → unit, StopStream(unit). Protocollo 1/2 è Miracast, 3 è Chromecast.
+- [nd-manager.c](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/nd-manager.c): bus session `org.gnome.NetworkDisplays.Manager`, oggetto `/org/gnome/NetworkDisplays/Manager`; unit di stream chiamato `gnome-network-displays-stream-<uuid>.service`.
+- [wfd-server.c](https://github.com/GNOME/gnome-network-displays/blob/da8f4de9e87c64c37cb2d70720d876c2b4045f98/src/wfd/wfd-server.c): RTSP TCP 7236; nd-wfd-mice-provider.c è segnale TCP 7250; wfd-client.c chiama `wfd_client_rtp_ports`, RTP UDP è valore negoziato ricevitore, non porta fissa 5000/5001.
 
-實作以 gdbus introspect 偵測 Manager，busctl JSON 讀 Displays，呼叫開始／停止。沒有介面則提供明確 UI 選項，透過 gtk-launch 啟動，舊版停止仍須手動操作。沒有假裝列出了舊版實際接收端。
+Implementazione rileva Manager con gdbus introspect, legge Displays con busctl JSON, chiama avvio/interruzione. Senza interfaccia fornisce opzioni UI chiare, con gtk-launch avvia, versioni precedenti richiedono operazioni manuali. Ricevitori non previsti non elencati versioni precedenti reali.
 
-本機 rpm 與 flatpak 均未安裝 GND，故無法實測 `--help` 或 live Manager；查證來自固定 revision 原始碼，控制流程僅由 mock 驗證。新版介面在 Fedora 套件上的可用性仍待實機驗收。
+Locale rpm e flatpak non installati GND, impossibile test `--help` o live Manager; verificati da codice sorgente revisione fissa, flusso controllo solo mock verificato. La nuova interfaccia disponibilità su pacchetto Fedora ancora da verificare in hardware reale.
 
-## 剩餘風險
+## Rischi rimanenti
 
-- 尚未安裝或真實啟動 GND，沒有電視端到端測試；畫面、聲音、延遲、拒絕授權和斷線恢復均待驗收。
-- wpa_supplicant 拒絕讀取，P2P 能力仍有未知；沒有以 sudo 修改 D-Bus 政策。
-- 防火牆只驗證預設 zone，不代表 P2P 或其他網卡 zone；UDP 是協商結果，必須實測。
-- 主機 codec 不代表 Flatpak sandbox codec；desktop activation 成功只表示送出啟動要求，GUI 後續錯誤須在 UI 確認。
-- 沒有升版、tag、push 或發佈。
+- GND non installato/avviato in hardware reale, nessun test end-to-end televisore; immagine, audio, latenza, rifiuto autorizzazione e ripristino disconnessione da verificare.
+- wpa_supplicant rifiuta accesso, P2P capabilities ignoto; nessuna modifica policy D-Bus con sudo.
+- Firewall solo verificato zona predefinita, non rappresenta P2P o altre zone eth; UDP è risultato negoziato, deve essere testato realmente.
+- Codec host non rappresenta codec sandbox Flatpak; attivazione desktop riuscita solo indica invio richiesta avvio, errori GUI successivi da verificare UI.
+- Nessun aggiornamento, tag, push o release.
 
-## PM 修正一：互動式設定執行
+## Correzione PM 1: Esecuzione impostazioni interattiva
 
-先加入回歸測試，在舊實作確認 exit code 1；原始輸出如下：
+Prima si aggiunse test regressione, verifica exit code 1 su vecchia implementazione; output originale:
 
 ```text
 $ .venv/bin/pytest -q tests/test_diagnostics.py -k 'setup_executes_mutations_only or setup_interactive_failure'
@@ -90,30 +92,29 @@ ________ test_setup_executes_mutations_only_through_interactive_runner _________
         runner.run_interactive.return_value = 0
         execute([["sudo", "dnf", "install", "iw"]], runner)
 >       assert runner.method_calls == [("run_interactive", (["sudo", "dnf", "install", "iw"],), {})]
-E       AssertionError: assert [call.run(['s...tall', 'iw'])] == [('run_intera... 'iw'],), {})]
-E
-E         At index 0 diff: call.run(['sudo', 'dnf', 'install', 'iw']) != ('run_interactive', (['sudo', 'dnf', 'install', 'iw'],), {})
-E         Use -v to get more diff
+E       AssertionError: assert [call.run(['s...tall', 'iw'])] == [('run_interactive', (['s... 'iw'],), {})]
+E       At index 0 diff: call.run(['sudo', 'dnf', 'install', 'iw']) != ('run_interactive', (['sudo', 'dnf', 'install', 'iw'],), {})
+E       Use -v to get more diff
 
 tests/test_diagnostics.py:100: AssertionError
-_________ test_setup_interactive_failure_reports_exit_code_and_command _________
+___________ test_setup_interactive_failure_reports_exit_code_and_command _________
 
     def test_setup_interactive_failure_reports_exit_code_and_command():
         runner = Mock()
         runner.run.return_value = Result(0)
         runner.run_interactive.return_value = 42
 >       with pytest.raises(RuntimeError, match="exit code 42.*sudo dnf install iw"):
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       Failed: DID NOT RAISE RuntimeError
 
 tests/test_diagnostics.py:107: Failed
-=========================== short test summary info ============================
+=========================== short test summary ============================
 FAILED tests/test_diagnostics.py::test_setup_executes_mutations_only_through_interactive_runner
 FAILED tests/test_diagnostics.py::test_setup_interactive_failure_reports_exit_code_and_command
 2 failed, 27 deselected in 0.03s
 ```
 
-修正後的完整檢查（各 exit code 0；subprocess 全部 mock，未執行 sudo 安裝）：
+Controlli totali aggiornati (tutti exit code 0; subprocess tutti mock, nessuna installazione sudo):
 
 ```text
 $ .venv/bin/ruff check .
@@ -131,27 +132,29 @@ $ .venv/bin/pytest -q
 44 passed in 0.04s
 ```
 
+## Correzione PM 2: Limite conversione errori
 
-## PM 修正二：限制錯誤轉換邊界
+CLI non intercetta più KeyError/TypeError; test aggiunti confermano errori programmazione passati fuori. Manager risponde backend verifica Display container, campi necessari e tipi, JSON/KeyError/TypeError convertiti in RuntimeError con messaggi deserializzabili usando `raise ... from error` preserva cause. Response deforme e decode ricevitore hanno test. Selezione numero non numerico restituisce "inserisci numero ricevitore", non avvia proiezione. Output test completo aggiornato in cima a questo documento (56 passed).
 
-CLI 不再攔截 KeyError／TypeError；新增測試確認程式錯誤會向外傳遞。Manager 回覆在後端驗證 Displays 容器、必要欄位與型別，JSON／KeyError／TypeError 轉成具解析訊息的 RuntimeError，使用 `raise ... from error` 保留 cause。畸形回覆與 receiver 解碼都有測試。非數字選號回傳「請輸入接收端編號」，不啟動投影。最終完整檢查原始輸出已更新於本文件頂端（56 passed）。
+Esecuzione terminale impostazioni, eredità stream, nessun timeout, exit code non zero, avvio senza trovare comando tutti verificati con mock; in base a specifica non modificano sistema reale. Download lunghi sudo/dnf, GND/televisore proiezione e rischi rimanenti da verificare in hardware reale.
 
-互動設定的終端機繼承、無 timeout、非零 exit code、啟動找不到指令皆以 mock 驗證；依規範未實際修改系統。實際 sudo/dnf 長時間下載、GND／電視投影及既有剩餘風險仍待實機驗收。
+---
 
+# Consegna condivisa core e fase GUI
 
-# 共用核心與 GUI 階段交付
+L'utente ha verificato con successo la versione CLI su hardware reale. Commit separato MIT, fine versione e API condivisa; locale `v0.1.0` annotato punta a release commit, senza push.
 
-使用者已確認 CLI 實機驗收通過。依序提交 MIT 授權、單獨版本收尾及共用 API；本機 annotated `v0.1.0` 指向 release commit，沒有 push。GUI 仍屬未發佈功能，不升到下一個 minor。`extension/` 未改動，本階段未製作 RPM 或 CI。
+L'interfaccia grafica è funzionalità non ancora pubblicata, non incrementata al prossimo minor. Nessuna modifica a `extension/`. Questa fase non ha creato RPM né CI.
 
-## 狀態來源與共用 API
+## Fonti valori stato e API condivisa
 
-共用 ReceiverService 提供 discover/start/stop/status，DiagnosticsService 提供 check/plan/execute。CLI 也透過相同 API。同步操作失敗向上傳，GUI 將它們放在單一背景工作佇列，以 GLib.idle_add 回傳結果並替換不可變 ViewModel。
+ReceiverService fornisce discover/start/stop/status, DiagnosticsService fornisce check/plan/execute. CLI usa anch'essa API condivisa. Operazioni sincrone fallite si propagano su, l'interfaccia grafica le mette in una singola coda di lavoro in background, con GLib.idle_add restituisce risultati e sostituisce ViewModel immutabile.
 
-狀態值查證：`rg -n 'ND_SINK_STATE|0x' /tmp/p2s-upstream/src/nd-sink.h`，revision da8f4de9e87c64c37cb2d70720d876c2b4045f98 的第 36–42 行：DISCONNECTED=0、ENSURE_FIREWALL=0x50、WAIT_P2P=0x100、WAIT_SOCKET=0x110、WAIT_STREAMING=0x120、STREAMING=0x1000、ERROR=0x10000。stop 已改用明確集合，status 對應 idle/connecting/streaming/error，附帶目前接收端；未知狀態回報錯誤。
+Verifica valori stato: `rg -n 'ND_SINK_STATE|0x' /tmp/p2s-upstream/src/nd-sink.h`, revision da8f4de9e87c64c37cb2d70720d876c2b4045f98 righe 36–42: DISCONNECTED=0, ENSURE_FIREWALL=0x50, WAIT_P2P=0x100, WAIT_SOCKET=0x110, WAIT_STREAMING=0x120, STREAMING=0x1000, ERROR=0x10000. stop usato insieme esplicito, status corrisponde idle/connecting/streaming/error, con ricevitore corrente allegato; stato sconosciuto segnalato errore.
 
-## 最終檢查原始輸出
+## Controllo finale output
 
-已重新執行 `.venv/bin/pip install -e '.[dev]'` 成功，更新 console scripts。一般 venv 未開 system-site-packages，因此 GI widget 測試會 skip；另外使用系統 GI 實際跑完所有測試。
+Riabilitato `.venv/bin/pip install -e '.[dev]'` con successo, aggiornati script console. Generico venv non ha system-site-packages, quindi test widget saranno skip; aggiunto GI di sistema e test con accesso desktop tutti eseguiti.
 
 ```text
 $ .venv/bin/ruff check .
@@ -177,33 +180,33 @@ $ PYTHONPATH=/usr/lib64/python3.14/site-packages .venv/bin/pytest -q
 =============================== warnings summary ===============================
 tests/test_gui_widgets.py::test_gui_window_can_be_created_without_host_commands
   /usr/lib64/python3.14/site-packages/gi/overrides/__init__.py:159: PyGIDeprecationWarning: GLib.unix_signal_add_full is deprecated; use GLibUnix.signal_add_full instead
-    value = getattr(proxy, attr)
+  value = getattr(proxy, attr)
 
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+-- Docs: https://docs.pytest.org/en/stable/how-to/reference/warnings.html
 97 passed, 1 warning in 0.20s
 ```
 
-四項均 exit 0。最後一項在 sandbox 外使用桌面 D-Bus 執行；一項 warning 來自系統 PyGObject 的 deprecated GLib override，非應用程式。早期測試曾因 sandbox 拒絕 application registration、以及重複註冊相同 application ID 而失敗；已改用 module-scoped test application，以上為修正後結果。互動安裝、pkexec、確認／取消及失敗流程全部使用 mock，沒有實際修改系統。
+I quattro comandi hanno tutti exit 0. L'ultimo è stato eseguito fuori sandbox con D-Bus desktop reale; un warning deriva da override GLib deprecato nel sistema PyGObject, non dall'applicazione. Test precedenti avevano fallito per registrazione application sandbox negata, e registrazione duplicata ID application; usati test application a scope module per risolvere, questi sono i risultati dopo correzione. Impostazioni interattive, pkexec, conferma/centro e flussi falliti usano mock, senza modifiche sistema reale.
 
-## GUI 本機啟動與截圖
+## Avvio e screenshot GUI locale
 
-以 `/tmp/p2s-gui-capture.py` 呼叫 `project2screen.gui.main()`（與 p2s-gui console entry 相同），使用 production Application、真實 SystemRunner 與真實桌面／D-Bus，未替換接收端或診斷資料。命令：
+Con `/tmp/p2s-gui-capture.py` chiama `project2screen.gui.main()` (identico a p2s-gui console entry), usa Application di produzione, SystemRunner reale e desktop/D-Bus reale, senza sostituire dati ricevitore o diagnostiche. Comando:
 
 ```bash
 PYTHONPATH=/usr/lib64/python3.14/site-packages .venv/bin/python /tmp/p2s-gui-capture.py
 ```
 
-擷取方法：啟動後由 GLib timer 於第 6 秒使用 Gtk.WidgetPaintable → Gtk.Snapshot → native Gsk renderer.render_texture → save_to_png；切至環境檢查頁再等待 8 秒擷取第二張。關閉視窗後 exit 0。這是實際 GTK 視窗，不是設計 mockup。
+Metodo di acquisizione: dopo l'avvio, un timer GLib al 6° secondo usa Gtk.WidgetPaintable → Gtk.Snapshot → native Gsk renderer.render_texture → save_to_png; passa alla pagina controllo ambiente e attende 8 secondi per acquisire seconda immagine. Dopo chiusura finestra exit 0. Questo è una finestra GTK reale, non un mockup design.
 
-- [主頁](screenshots/gui-main.png)：760×640，Manager 不可用，顯示明確提示與開啟 GND 按鈕。
-- [環境檢查](screenshots/gui-doctor.png)：760×640，真實檢查結果。本機現在已安裝 rpm GND，與初次交付紀錄不同。
+- [Homepage](screenshots/gui-main.png): 760×640, Manager non disponibile, mostra messaggio chiaro e pulsante aprire GND.
+- [Controllo ambiente](screenshots/gui-doctor.png): 760×640, risultati controlli reali. Questa macchina ha ora installato rpm GND, diverso dal primo recapito.
 
-啟動時系統主題發出 libadwaita `gtk-application-prefer-dark-theme` 不支援警告；視窗可正常呈現。未修改使用者主題。沒有使用 pkexec 執行任何修正。
+Al avvio, tema sistema emette warning per `gtk-application-prefer-dark-theme` non supportato; finestra si presenta correttamente. Nessun tema utente modificato. Nessun pkexec eseguito correzioni.
 
-## 待實機驗收／限制
+## Verifica hardware reale rimanente/limiti
 
-- GUI 對電視的掃描、投影、停止、斷線恢復與分享授權仍須驗收。
-- 此機未提供 Manager，GUI 的 Manager 連線／狀態流程由 mock 驗證，舊版引導畫面則已實際呈現。
-- pkexec 實際授權與安裝只驗證 mock，包括取消與非零 exit code；未修改系統。
-- 背景作業執行時操作按鈕暫停，視窗仍可切頁；修正執行中禁止關閉，避免遺棄特權安裝。主頁每三秒查詢狀態，舊版模式不查詢不可用 Manager。
-- desktop 與圖示只在 repo，尚未安裝至主機。Shell 擴充套件由其他 worker 負責；RPM／CI 是下一階段。
+- GUI scansione, proiezione, interruzione, ripristino disconnessione e autorizzazione condivisione da verificare.
+- Questa macchina non ha Manager, flusso connessione stato GUI Manager è verificato con mock, schermata guida versioni precedenti è stata mostrata realmente.
+- pkexec autorizzazione e installazione è verificata solo con mock, inclusi cancellazione e exit code non zero; nessuna modifica sistema.
+- Operazione pulsante in background blocca, finestra sli si può cambiare tab; correzione in esecuzione blocca chiusura, evita annullamento installazione privilegiata. Homepage ogni 3 secondi verifica stato, modalità versione precedente non verifica Manager non disponibile.
+- Desktop e icona solo nel repo, non installati sul sistema. Estensione Shell gestita da altro lavoratore; RPM/CI è la fase successiva.

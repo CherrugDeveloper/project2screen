@@ -104,7 +104,7 @@ def test_setup_interactive_failure_reports_exit_code_and_command():
     runner = Mock()
     runner.run.return_value = Result(0)
     runner.run_interactive.return_value = 42
-    with pytest.raises(RuntimeError, match="exit code 42.*sudo dnf install iw"):
+    with pytest.raises(RuntimeError, match="codice di uscita 42.*sudo dnf install iw"):
         execute([["sudo", "dnf", "install", "iw"]], runner)
 
 

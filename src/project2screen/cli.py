@@ -6,6 +6,7 @@ import shlex
 import sys
 from dataclasses import asdict
 
+from . import _
 from . import get_version
 from .cast import CastBackend, GnomeBackend
 from .doctor import doctor
@@ -17,24 +18,27 @@ def cast_flow(backend: CastBackend, stop: bool) -> None:
     """Ask for a receiver once; invalid selections fail without starting a stream."""
     if stop:
         backend.stop()
-        print("停止要求已送出。舊版 UI 請在 GNOME Network Displays 手動停止。")
+        print(_("Stop request sent. Older UI version requires manual stop in GNOME Network Displays"))
         return
     receivers = backend.discover()
     if not receivers:
-        raise RuntimeError("未發現接收端；請確認電視投影模式與網路後重試")
+        raise RuntimeError(_("No receivers found; please check TV display mode and try again"))
     for index, receiver in enumerate(receivers, 1):
         print(f"{index}. {receiver.name} [{receiver.protocol}]")
     try:
-        selected = int(input("選擇接收端編號："))
+        selected = int(input(_("Select receiver number: ")))
     except ValueError as error:
-        raise ValueError("請輸入接收端編號") from error
+        raise ValueError(_("Please enter a valid receiver number")) from error
     if not 1 <= selected <= len(receivers):
-        raise ValueError("接收端編號超出範圍")
+        raise ValueError(_("Receiver number out of range"))
     receiver = receivers[selected - 1]
     if receiver.uuid == "ui":
-        print("此版本尚無可用的 Manager 控制介面；將開啟 UI，請在視窗掃描、選擇與停止。")
+        print(
+            _("This version does not have a Manager control interface available; "
+              "opening UI, please scan, select, and stop in the window.")
+        )
     backend.start(receiver)
-    print("已送出啟動要求；是否成功投影須在接收端與畫面確認。")
+    print(_("Start request sent. Verify successful streaming on receiver and display."))
 
 
 def main(
@@ -44,14 +48,15 @@ def main(
     backend: CastBackend | None = None,
 ) -> int:
     """Convert operational failures to nonzero exit status without hiding their messages."""
-    parser = argparse.ArgumentParser(prog="p2s")
+    parser = argparse.ArgumentParser(prog="p2s", description=_("Fedora wireless display diagnostics and launcher"))
     parser.add_argument("--version", action="version", version=get_version())
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor").add_argument("--json", action="store_true")
-    setup = commands.add_parser("setup")
-    setup.add_argument("--dry-run", action="store_true")
-    setup.add_argument("--yes", action="store_true")
-    commands.add_parser("cast").add_argument("--stop", action="store_true")
+    setup = commands.add_parser("setup", description=_("Plan package and firewall changes"))
+    setup.add_argument("--dry-run", action="store_true", help=_("Show what would be done without executing"))
+    setup.add_argument("--yes", action="store_true", help=_("Execute without prompting"))
+    cast_parser = commands.add_parser("cast", description=_("Cast to a discovered receiver"))
+    cast_parser.add_argument("--stop", action="store_true", help=_("Stop the current cast"))
     args = parser.parse_args(argv)
     host = runner or SystemRunner()
     try:
@@ -75,15 +80,15 @@ def dispatch(args, runner: Runner, backend: CastBackend | None) -> int:
             for check in checks:
                 print(f"[{check.status}] {check.name}: {check.detail}")
                 if check.fix_command:
-                    print(f"  修正參考：{check.fix_command}")
+                    print(f"  Fix reference: {check.fix_command}")
         return int(any(c.status == "FAIL" for c in checks))
     commands = diagnostics.plan(checks)
     for command in commands:
         print(shlex.join(command))
     if not commands:
-        print("沒有可自動執行的變更。")
+        print(_("No changes to apply automatically"))
     if args.dry_run:
         return 0
-    if commands and (args.yes or input("執行以上設定？[y/N] ").strip().lower() == "y"):
+    if commands and (args.yes or input(_("Execute the above setup? [y/N] ").strip().lower() == "y")):
         diagnostics.execute(commands)
     return 0

@@ -17,6 +17,20 @@ dev = ["pytest", "ruff"]
 p2s = "project2screen.cli:main"
 p2s-gui = "project2screen.gui:main"
 
+# Ship Italian translations inside the wheel so gettext finds them at runtime.
+[tool.hatch.build.targets.wheel]
+packages = ["src/project2screen"]
+artifacts = ["src/project2screen/locale"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/locale",
+    "/data",
+    "/tests",
+    "/packaging",
+]
+
 [tool.ruff]
 line-length = 100
 

@@ -19,6 +19,7 @@ BuildRequires:  python3-gobject
 BuildRequires:  gobject-introspection
 BuildRequires:  gtk4
 BuildRequires:  libadwaita
+BuildRequires:  glibc-langpack-it
 Requires:       python3-gobject
 Requires:       gobject-introspection
 Requires:       gtk4
@@ -42,6 +43,9 @@ integration, with a GTK desktop interface and GNOME Shell extension.
 %install
 %pyproject_install
 %pyproject_save_files -l project2screen
+# Install Italian translations
+mkdir -p %{buildroot}%{_datadir}/locale/it/LC_MESSAGES
+cp -a locale/it/LC_MESSAGES/*.mo %{buildroot}%{_datadir}/locale/it/LC_MESSAGES/
 install -Dpm0644 data/io.github.aquilawei.Project2Screen.desktop \
     %{buildroot}%{_datadir}/applications/io.github.aquilawei.Project2Screen.desktop
 install -Dpm0644 data/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg \
@@ -63,6 +67,7 @@ cp -a extension/project2screen@aquilawei.github.io \
 %{_bindir}/p2s-gui
 %{_datadir}/applications/io.github.aquilawei.Project2Screen.desktop
 %{_datadir}/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg
+%{_datadir}/locale/it/LC_MESSAGES/
 %if %{with extension}
 %{_datadir}/gnome-shell/extensions/project2screen@aquilawei.github.io/
 %endif

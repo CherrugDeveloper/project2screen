@@ -1,39 +1,40 @@
-# 投影螢幕 GNOME Shell 擴充套件
+# Estensione Schermo proiettore GNOME Shell
 
-在右上角快速設定加入「投影螢幕」按鈕，效果類似 Windows 11 的「投影」。
-擴充套件直接透過 session bus 與 GNOME Network Displays 的 Manager 溝通，**不呼叫 Python**。
+Aggiunge il pulsante "Schermo proiettore" nelle impostazioni rapide, simile alla funzionalità "Proiezione" di Windows 11.
 
-- **接收端清單**：每項顯示名稱與協定（Miracast / Chromecast），點一下開始投影
-- **投影中**：按鈕亮起並顯示「投影中：<名稱>」；關閉按鈕即停止
-- **開啟 p2s 設定**：執行 `gtk-launch io.github.aquilawei.Project2Screen`
-- **Manager 不存在**（未安裝或版本過舊）：選單顯示提示，並可開啟 GUI
+L'estensione comunica direttamente con il Manager di GNOME Network Displays tramite bus di sessione, **senza chiamare Python**.
 
-目前支援 GNOME Shell **50**（Fedora 44），授權 MIT。
+- **Elenco ricevitori**: ogni voce mostra nome e protocollo (Miracast / Chromecast), un click avvia la proiezione
+- **In proiezione**: il pulsante si illumina mostrando "Proiettando: <nome>", chiudendo il pulsante si ferma
+- **Apri impostazioni p2s**: esegue `gtk-launch io.github.aquilawei.Project2Screen`
+- **Manager non esistente** (non installato o versione obsoleta): il menu mostra un messaggio e può aprire l'interfaccia grafica
 
-## 開發
+Attualmente supporta GNOME Shell **51** (Fedora 45). Licenza MIT.
+
+## Sviluppo
 
 ```bash
 cd extension
-npm install          # 安裝 eslint
-npm run lint         # 檢查 extension.js
-make pack            # 輸出 build/project2screen@aquilawei.github.io.shell-extension.zip
-make install         # 打包並安裝到 ~/.local/share/gnome-shell/extensions/
+npm install          # Install eslint
+npm run lint         # Controlla extension.js
+make pack            # Output in build/project2screen@aquilawei.github.io.shell-extension.zip
+make install         # Pack e installa in ~/.local/share/gnome-shell/extensions/
 ```
 
-啟用（Wayland 需重新登入讓 Shell 重新掃描）：
+Per abilitare (su Wayland serve riavvio Shell):
 
 ```bash
 gnome-extensions enable project2screen@aquilawei.github.io
 ```
 
-嵌套測試：
+Test annidati:
 
 ```bash
 dbus-run-session gnome-shell --devkit
 ```
 
-## 狀態值來源
+## Fonti valori stato
 
-狀態列舉對照 GNOME Network Displays upstream `da8f4de` 的 `src/nd-sink.h:36-42`，
-與 `src/project2screen/cast.py` 一致：`0x50`、`0x100`、`0x110`、`0x120` 為連線中，
-`0x1000` 為投影中，`0x10000` 為錯誤。
+L'enumerazione corrisponde agli stati di GNOME Network Displays upstream `da8f4de` in `src/nd-sink.h:36-42`, 
+coerente con `src/project2screen/cast.py`: `0x50`, `0x100`, `0x110`, `0x120` sono in connessione,
+`0x1000` è in proiezione, `0x10000` è errore.

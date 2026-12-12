@@ -11,3 +11,6 @@ CLAUDE.md
 .claude/
 *.log
 docs/*-build*.txt
+# Build artifacts and temporary files
+rpmbuild/
+src/project2screen/locale/

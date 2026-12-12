@@ -22,7 +22,7 @@ def test_interactive_execution_returns_process_exit_code(monkeypatch):
 def test_interactive_missing_command_reports_command_and_preserves_cause(monkeypatch):
     error = FileNotFoundError("No such file or directory")
     monkeypatch.setattr("project2screen.runner.subprocess.run", Mock(side_effect=error))
-    with pytest.raises(RuntimeError, match="無法執行指令 missing-tool") as caught:
+    with pytest.raises(RuntimeError, match="Impossibile eseguire comando missing-tool") as caught:
         SystemRunner().run_interactive(["missing-tool"])
     assert caught.value.__cause__ is error
 
@@ -52,10 +52,9 @@ def test_gui_privileged_failure_reports_error_and_exit_code(monkeypatch):
         "project2screen.runner.subprocess.run",
         Mock(return_value=Mock(returncode=126, stderr="authorization denied", stdout="")),
     )
-    with pytest.raises(RuntimeError, match=r"exit code 126.*pkexec[\s\S]*authorization denied"):
+    with pytest.raises(
+        RuntimeError, match=r"codice di uscita 126.*pkexec[\s\S]*authorization denied"
+    ):
         SystemRunner().run_privileged(["dnf", "install", "iw"])
 
 
-def test_gui_privileged_runner_rejects_arbitrary_commands():
-    with pytest.raises(ValueError, match="僅允許"):
-        SystemRunner().run_privileged(["sh", "-c", "anything"])

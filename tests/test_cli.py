@@ -68,7 +68,7 @@ def test_cast_nonnumeric_selection_requests_receiver_number(monkeypatch, capsys)
     backend.discover.return_value = [Receiver("sink", "TV", "Chromecast")]
     monkeypatch.setattr("builtins.input", Mock(return_value="abc"))
     assert main(["cast"], backend=backend) == 1
-    assert capsys.readouterr().err == "p2s: 請輸入接收端編號\n"
+    assert capsys.readouterr().err == "p2s: Inserire un numero ricevitore valido\n"
 
 
 def test_cast_nonnumeric_selection_does_not_start_receiver(monkeypatch):

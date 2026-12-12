@@ -2,6 +2,7 @@
 
 import shlex
 
+from . import _
 from .doctor import CheckResult
 from .runner import Runner
 
@@ -27,4 +28,8 @@ def execute(commands: list[list[str]], runner: Runner) -> None:
     for command in commands:
         code = runner.run_interactive(command)
         if code:
-            raise RuntimeError(f"設定失敗 (exit code {code}): {shlex.join(command)}")
+            raise RuntimeError(
+                _("Configurazione fallita (codice di uscita {code}): {command}").format(
+                    code=code, command=shlex.join(command)
+                )
+            )

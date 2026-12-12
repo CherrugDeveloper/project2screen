@@ -45,6 +45,7 @@ def test_gui_fix_confirmation_does_not_execute_before_approval(gui_window, monke
     from project2screen.gui.model import ViewModel
 
     dialog = Mock()
+    dialog.connect = Mock()
     monkeypatch.setattr(app.Adw, "MessageDialog", Mock(return_value=dialog))
     gui_window.model = ViewModel(commands=(("sudo", "dnf", "install", "iw"),))
     gui_window._confirm()
@@ -56,6 +57,7 @@ def test_gui_fix_cancel_never_dispatches_mutation(gui_window, monkeypatch):
     from project2screen.gui.model import ViewModel
 
     dialog = Mock()
+    dialog.connect = Mock()
     monkeypatch.setattr(app.Adw, "MessageDialog", Mock(return_value=dialog))
     gui_window.model = ViewModel(commands=(("sudo", "dnf", "install", "iw"),))
     apply = Mock()
@@ -71,6 +73,7 @@ def test_gui_fix_approval_dispatches_exact_confirmed_plan(gui_window, monkeypatc
     from project2screen.gui.model import ViewModel
 
     dialog = Mock()
+    dialog.connect = Mock()
     monkeypatch.setattr(app.Adw, "MessageDialog", Mock(return_value=dialog))
     commands = (("sudo", "dnf", "install", "iw"),)
     gui_window.model = ViewModel(commands=commands)

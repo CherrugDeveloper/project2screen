@@ -1,21 +1,32 @@
-# 更新紀錄
+# Registrazione modifiche
+
+## [Unreleased]
+
+### Aggiunte
+- Supporto internazionalizzazione (i18n) completo per l'interfaccia utente in italiano
+- File di traduzione gettext (`locale/it/LC_MESSAGES/project2stream.mo`) per messaggi CLI, GUI, diagnostici, backend e documentazione
+- Aggiornamento del packaging RPM per includere correttamente i file di traduzione in `/usr/share/locale`
+
+### Correzioni
+- Aggiornamento del percorso di ricerca dei file locale in `src/project2screen/__init__.py` per supportare installazione RPM con traduzioni in `/usr/share/locale`
+- Modifica del file spec RPM per includere la directory `%{_datadir}/locale/it/LC_MESSAGES/` nella sezione `%files`
 
 ## [0.2.0] - 2026-11-05
 
-- CLI 與圖形介面使用相同的接收端操作，顯示實際投影狀態。
-- 新增繁中 GTK 圖形入口，可掃描、連線、中斷、查看狀態及環境檢查。
-- 環境修正先預覽指令，再透過圖形授權執行；背景操作不阻塞視窗。
+- Interfaccia CLI e grafica utilizzano la stessa operazione su ricevitori, mostrando lo stato reale di proiezione.
+- Aggiunta interfaccia grafica GTK in cinese, può scansionare, connettersi, interrompere, visualizzare stato e controlli ambiente.
+- Correzione ambiente mostra prima i comandi, poi esegue con autorizzazione grafica; operazioni bloccanti in background.
 
-- 空白接收端清單顯示電視投影模式與重新掃描提示。
-- GNOME 快速設定可直接查看接收端、連線／中斷投影，並開啟圖形介面。
-- Fedora RPM 一次安裝 CLI、圖形介面、圖示與快速設定擴充套件；另提供擴充套件 zip。
-- 加入自動檢查與發行工作流程，通過乾淨容器安裝驗證後才產生發行檔案。
+- Pagina lista ricevitori vuota mostra messaggio "Nessun ricevitore trovato, verifica che il televisore sia attivo e nella stessa rete, premi ricerca"; con ricevitori il messaggio è nascosto.
+- Schermata rapida GNOME può visualizzare ricevitori, connettersi/interrompere proiezione, e aprire interfaccia grafica.
+- RPM Fedora installa una volta CLI, interfaccia grafica, icona e estensione schermata rapida; fornisce anche package zip.
+- Aggiunti controlli automatici e workflow di rilascio, generano file di release solo dopo installazione in container pulito.
 
 ## 0.1.0
 
-- 完成實機驗收的 CLI 版本，提供診斷、確認後設定及無線投影入口。
+- Completata versione CLI per accettazione su hardware reale, fornisce diagnostiche, piani di configurazione e ingresso wireless proiezione.
 
-- 新增 Fedora P2P、服務、編碼器、portal 與防火牆診斷，可輸出 JSON。
-- 新增需確認的安裝／開埠計畫、dry-run 與已滿足項目略過。
-- 新增 GNOME Network Displays Manager 投影入口與舊版 UI 引導。
-- 提供桌面捷徑、GNOME 快捷鍵及實機驗收清單。
+- Aggiunte diagnostiche Fedora P2P, servizio, encoder, portal e firewall, con output JSON.
+- Aggiunti piani di installazione/apertura firewall da confermare, dry-run e salto elementi soddisfatti.
+- Aggiunto ingresso proiezione Manager GNOME Network Displays e guida UI versioni precedenti.
+- Forniti collegamenti desktop, scorciatoie GNOME e checklist di accettazione hardware reale.

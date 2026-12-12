@@ -1,8 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Project2Screen
-Comment=Wireless display launcher
+GenericName=Proiezione schermo wireless
+Comment=Lanciatore diagnostica e proiezione wireless
 Exec=p2s-gui
 Icon=io.github.aquilawei.Project2Screen
 Terminal=false
 Categories=Utility;AudioVideo;
+Keywords=proiezione;wireless;display;miracast;chromecast;cast;screencast;

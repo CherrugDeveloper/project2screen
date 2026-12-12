@@ -2,6 +2,7 @@
 
 from typing import Callable
 
+from . import _
 from .cast import CastBackend, GnomeBackend, Receiver
 from .doctor import CheckResult, doctor
 from .runner import Runner
@@ -57,7 +58,11 @@ class DiagnosticsService:
         for command in commands:
             code = self.runner.run_privileged(command[1:])
             if code:
-                raise RuntimeError(f"設定失敗 (exit code {code}): {' '.join(command)}")
+                raise RuntimeError(
+                    _("Setup failed (exit code {code}): {command}").format(
+                        code=code, command=" ".join(command)
+                    )
+                )
 
 
 def default_receivers(runner: Runner) -> ReceiverService:

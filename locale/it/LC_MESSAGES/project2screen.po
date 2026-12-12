@@ -1,0 +1,196 @@
+# Italian translations for project2screen.
+# Copyright (C) 2024 Marco Aquilante
+# This file is distributed under the same license as the project2screen project.
+# Marco Aquilante <marco.aquilante@gmail.com>, 2024.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: project2screen 0.2.0\n"
+"Report-Msgid-Bugs-To: marco.aquilante@gmail.com\n"
+"POT-Creation-Date: 2024-01-01 00:00:00+0000\n"
+"PO-Revision-Date: 2024-01-01 00:00:00+0000\n"
+"Last-Translator: Marco Aquilante <marco.aquilante@gmail.com>\n"
+"Language-Team: Italian <marco.aquilante@gmail.com>\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# CLI strings
+msgid "Fedora wireless display diagnostics and launcher"
+msgstr "Diagnostica e avvio display wireless Fedora"
+
+msgid "Plan package and firewall changes"
+msgstr "Pianifica modifiche a pacchetti e firewall"
+
+msgid "Show what would be done without executing"
+msgstr "Mostra cosa verrebbe fatto senza eseguire"
+
+msgid "Execute without prompting"
+msgstr "Esegui senza chiedere conferma"
+
+msgid "Cast to a discovered receiver"
+msgstr "Invia a un ricevitore scoperto"
+
+msgid "Stop the current cast"
+msgstr "Arresta la corrente trasmissione"
+
+msgid "Stop request sent. Older UI version requires manual stop in GNOME Network Displays"
+msgstr "Richiesta di arresto inviata. Versione UI precedente richiede arresto manuale in GNOME Network Displays"
+
+msgid "No receivers found; please check TV display mode and try again"
+msgstr "Nessun ricevitore trovato; controlla la modalità display TV e riprova"
+
+msgid "Select receiver number: "
+msgstr "Seleziona numero ricevitore: "
+
+msgid "Please enter a valid receiver number"
+msgstr "Inserire un numero ricevitore valido"
+
+msgid "Receiver number out of range"
+msgstr "Numero ricevitore fuora intervallo"
+
+msgid "This version does not have a Manager control interface available; opening UI, please scan, select, and stop in the window."
+msgstr "Questa versione non ha un'interfaccia di controllo Manager disponibile; aprere UI, per favore scansiona, seleziona e arresta nella finestra."
+
+msgid "Start request sent. Verify successful streaming on receiver and display."
+msgstr "Richiesta di avvio inviata. Verifica streaming riuscito sul ricevitore e display."
+
+msgid "No changes to apply automatically"
+msgstr "Nessuna modifica da applicare automaticamente"
+
+msgid "Execute the above setup? [y/N] "
+msgstr "Esegui l'impostazione sopra? [y/N] "
+
+# Runner strings
+msgid "Cannot execute command {args}: {error}"
+msgstr "Impossibile eseguire comando {args}: {error}"
+
+msgid "Setup failed (exit code {code}): {args}\n{output}"
+msgstr "Configurazione fallita (codice di uscita {code}): {args}\n{output}"
+
+msgid "Setup failed (exit code {code}): {command}"
+msgstr "Configurazione fallita (codice di uscita {code}): {command}"
+
+msgid "GUI only allows package installation and firewall port opening commands"
+msgstr "GUI permette solo comandi di installazione pacchetti e apertura porta firewall"
+
+# Cast strings
+msgid "Erreur di analisi della risposta Manager D-Bus: {error}"
+msgstr "Errore di analisi della risposta Manager D-Bus: {error}"
+
+msgid "GNOME Network Displays UI (in window scan and select)"
+msgstr "GNOME Network Displays UI (nella finestra scansione e seleziona)"
+
+msgid "GNOME Network Displays not installed; run 'p2s setup --dry-run' first"
+msgstr "GNOME Network Displays non installato; esegui 'p2s setup --dry-run' prima"
+
+msgid "Cannot launch projection UI"
+msgstr "Impossibile avviare interfaccia proiezione"
+
+msgid "Unknown receiver state returned by Manager"
+msgstr "Stato ricevitore sconosciuto restituito dal Manager"
+
+# Doctor strings
+msgid "Modalità P2P Wi-Fi"
+msgstr "Modalità P2P Wi-Fi"
+
+msgid "Dispositivo NetworkManager P2P"
+msgstr "Dispositivo NetworkManager P2P"
+
+msgid "NetworkManager"
+msgstr "NetworkManager"
+
+msgid "wpa_supplicant P2P"
+msgstr "wpa_supplicant P2P"
+
+msgid "Accesso negato, impossibile determinare lo stato P2P"
+msgstr "Accesso negato, impossibile determinare lo stato P2P"
+
+msgid "Sessione"
+msgstr "Sessione"
+
+msgid "XDG_SESSION_TYPE non impostata; esegui in una sessione desktop"
+msgstr "XDG_SESSION_TYPE non impostata; esegui in una sessione desktop"
+
+msgid "Portal ScreenCast"
+msgstr "Portal ScreenCast"
+
+msgid "GNOME Network Displays"
+msgstr "GNOME Network Displays"
+
+msgid "ffmpeg H264 encoder"
+msgstr "Codec H264 encoder"
+
+msgid "MPEG-TS mux"
+msgstr "MPEG-TS mux"
+
+msgid "PipeWire source"
+msgstr "PipeWire source"
+
+msgid "Componenti mancanti su host; codec sandbox Flatpak da verificare tramite UI"
+msgstr "Componenti mancanti su host; codec sandbox Flatpak da verificare tramite UI"
+
+msgid "Firewall permanente {port}"
+msgstr "Firewall permanente {port}"
+
+msgid "Firewall runtime {port}"
+msgstr "Firewall runtime {port}"
+
+msgid "Porta UDP RTP"
+msgstr "Porta UDP RTP"
+
+msgid "Le porte RTP/RTCP UDP vengono negate dal ricevitore; non ci sono porte fisse da aprire."
+msgstr "Le porte RTP/RTCP UDP vengono negate dal ricevitore; non ci sono porte fisse da aprire."
+
+msgid "Nessun output"
+msgstr "Nessun output"
+
+msgid "Controllo completato"
+msgstr "Controllo completato"
+
+# Model strings
+msgid "Not connected"
+msgstr "Non connesso"
+
+msgid "Scanning…"
+msgstr "Scansione in corso…"
+
+msgid "Connecting…"
+msgstr "Connessione in corso…"
+
+msgid "Disconnecting…"
+msgstr "Disconnessione in corso…"
+
+msgid "Checking…"
+msgstr "Controllo in corso…"
+
+msgid "Waiting for authorization and fix completion…"
+msgstr "Attesa autorizzazione e completamento correzione…"
+
+msgid "Legacy or Manager unavailable, please open GND operation"
+msgstr "Legacy o Manager non disponibile, aprire operazione GND"
+
+msgid "Please select a receiver"
+msgstr "Seleziona un ricevitore"
+
+msgid "Receiver not found, please rescan"
+msgstr "Ricevitore non trovato, ripeti la scansione"
+
+msgid "Operation still in progress"
+msgstr "Operazione ancora in corso"
+
+msgid "Check completed"
+msgstr "Controllo completato"
+
+msgid "Connecting"
+msgstr "Connessione"
+
+msgid "Streaming"
+msgstr "Streaming"
+
+msgid "Error"
+msgstr "Errore"
+
+msgid "No receivers found, please enable TV display mode and rescan"
+msgstr "Nessun ricevitore trovato, abilitare la modalità display della TV e ripetere la scansione"

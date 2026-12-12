@@ -13,18 +13,18 @@ const OBJECT_PATH = '/org/gnome/NetworkDisplays/Manager';
 const INTERFACE = 'org.gnome.NetworkDisplays.Manager';
 const GUI_DESKTOP_ID = 'io.github.aquilawei.Project2Screen';
 
-// 狀態值對照 GNOME Network Displays upstream da8f4de src/nd-sink.h:36-42
-// （與 src/project2screen/cast.py 的集合一致）；刻意列舉而非用數值範圍，
-// 因為 upstream 的值並不連續。
+// Stati in base a GNOME Network Displays upstream da8f4de src/nd-sink.h:36-42
+// (coerente con src/project2screen/cast.py); enumerate espliciti invece di intervalli numerici,
+// perché i valori upstream non sono continui.
 const STATE_CONNECTING = new Set([0x50, 0x100, 0x110, 0x120]);
 const STATE_STREAMING = 0x1000;
 const STATE_ERROR = 0x10000;
 
-// protocol 1/2 為 Miracast，3 為 Chromecast（同 cast.py）。
+// protocol 1/2 è Miracast, 3 è Chromecast (stesso di cast.py).
 const PROTOCOL_NAMES = {1: 'Miracast', 2: 'Miracast', 3: 'Chromecast'};
 
 function protocolName(protocol) {
-    return PROTOCOL_NAMES[protocol] ?? '未知協定';
+    return PROTOCOL_NAMES[protocol] ?? 'Protocollo sconosciuto';
 }
 
 function streamUnit(uuid) {
@@ -32,19 +32,19 @@ function streamUnit(uuid) {
 }
 
 /**
- * 將 Displays 屬性轉成純 JS 物件；格式不符時丟出錯誤，
- * 讓呼叫端顯示出來而不是默默忽略。
+ * Converte le proprietà Displays in oggetti JS puri; genera errore se il formato
+ * è errato, facendo vedere l'errore invece di ignorarlo silenziosamente.
  */
 function parseDisplays(variant) {
     if (!variant)
         return [];
     const raw = variant.recursiveUnpack();
     if (!Array.isArray(raw))
-        throw new Error('Displays 必須是陣列');
+        throw new Error('Displays deve essere un array');
     return raw.map(d => {
         if (typeof d.uuid !== 'string' || typeof d['display-name'] !== 'string' ||
             typeof d.protocol !== 'number' || typeof d.state !== 'number')
-            throw new Error('Displays 項目欄位型別錯誤');
+            throw new Error('Campi tipo errati in Displays');
         return {
             uuid: d.uuid,
             name: d['display-name'],
@@ -58,7 +58,7 @@ const Project2ScreenToggle = GObject.registerClass(
 class Project2ScreenToggle extends QuickMenuToggle {
     constructor() {
         super({
-            title: '投影螢幕',
+            title: 'Schermo proiettore',
             iconName: 'video-display-symbolic',
             toggleMode: false,
         });
@@ -66,15 +66,15 @@ class Project2ScreenToggle extends QuickMenuToggle {
         this._cancellable = new Gio.Cancellable();
         this._signalIds = [];
         this._displays = [];
-        this._unavailableReason = '正在連線至 GNOME Network Displays…';
+        this._unavailableReason = 'Connesso a GNOME Network Displays…';
 
-        this.menu.setHeader('video-display-symbolic', '投影螢幕');
+        this.menu.setHeader('video-display-symbolic', 'Schermo proiettore');
         this._receiverSection = new PopupMenu.PopupMenuSection();
         this.menu.addMenuItem(this._receiverSection);
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addAction('開啟 p2s 設定', () => this._openGui());
+        this.menu.addAction('Apri p2s Impostazioni', () => this._openGui());
 
-        // 投影中點按鈕即停止；否則展開選單讓使用者選接收端。
+        // Clic sul pulsante durante streaming ferma; altrimenti apri menu per selezione ricevitore.
         this.connect('clicked', () => this._onClicked());
         this._render();
         this._connectProxy();
@@ -95,7 +95,7 @@ class Project2ScreenToggle extends QuickMenuToggle {
                 } catch (e) {
                     if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                         return;
-                    this._setUnavailable(`無法連線至 Manager：${e.message}`);
+                    this._setUnavailable(`Impossibile connettersi al Manager: ${e.message}`);
                     return;
                 }
                 this._signalIds.push(
@@ -114,14 +114,14 @@ class Project2ScreenToggle extends QuickMenuToggle {
     _refresh() {
         if (!this._proxy || this._proxy.get_name_owner() === null) {
             this._setUnavailable(
-                '找不到 GNOME Network Displays 的 Manager（未安裝或版本過舊）。請開啟 p2s 設定。');
+                'Impossibile trovare il Manager di GNOME Network Displays (non installato o versione obsoleta). Apri p2s Impostazioni.');
             return;
         }
         try {
             this._displays = parseDisplays(this._proxy.get_cached_property('Displays'));
             this._unavailableReason = null;
         } catch (e) {
-            this._setUnavailable(`Manager 回覆無法解析：${e.message}`);
+            this._setUnavailable(`Impossibile analizzare risposta Manager: ${e.message}`);
             return;
         }
         this._render();
@@ -137,7 +137,7 @@ class Project2ScreenToggle extends QuickMenuToggle {
 
         if (this._unavailableReason !== null) {
             this.checked = false;
-            this.subtitle = '無法使用';
+            this.subtitle = 'Non disponibile';
             const item = new PopupMenu.PopupMenuItem(this._unavailableReason, {reactive: false});
             item.label.clutter_text.line_wrap = true;
             this._receiverSection.addMenuItem(item);
@@ -149,22 +149,22 @@ class Project2ScreenToggle extends QuickMenuToggle {
         const failed = this._displays.find(d => d.state === STATE_ERROR);
         this.checked = Boolean(streaming ?? connecting);
         if (streaming)
-            this.subtitle = `投影中：${streaming.name}`;
+            this.subtitle = `Streaming: ${streaming.name}`;
         else if (connecting)
-            this.subtitle = `連線中：${connecting.name}`;
+            this.subtitle = `Connesso: ${connecting.name}`;
         else if (failed)
-            this.subtitle = `錯誤：${failed.name}`;
+            this.subtitle = `Errore: ${failed.name}`;
         else
             this.subtitle = null;
 
         if (this._displays.length === 0) {
             this._receiverSection.addMenuItem(new PopupMenu.PopupMenuItem(
-                '尚未發現接收端，請確認電視已開啟並在同一網路', {reactive: false}));
+                'Nessun ricevitore trovato, verifica TV attiva e nella stessa rete', {reactive: false}));
             return;
         }
         for (const display of this._displays) {
             const item = new PopupMenu.PopupMenuItem(
-                `${display.name}（${protocolName(display.protocol)}）`);
+                `${display.name} (${protocolName(display.protocol)})`);
             item.setOrnament(this._active().includes(display)
                 ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
             item.connect('activate', () => this._start(display));
@@ -174,7 +174,7 @@ class Project2ScreenToggle extends QuickMenuToggle {
 
     _onClicked() {
         if (this._unavailableReason !== null || this._active().length === 0) {
-            // 沒有可停止的串流時，按鈕的用途是讓使用者選接收端。
+            // Nessuno stream attivo, il pulsante serve per selezionare ricevitore.
             this.menu.open();
             return;
         }
@@ -190,25 +190,25 @@ class Project2ScreenToggle extends QuickMenuToggle {
                 } catch (e) {
                     if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                         return;
-                    Main.notifyError('投影螢幕', `${label}失敗：${e.message}`);
+                    Main.notifyError('Schermo proiettore', `${label} fallito: ${e.message}`);
                 }
             });
     }
 
     _start(display) {
         this._call('StartStream', new GLib.Variant('(s)', [display.uuid]),
-            `開始投影到「${display.name}」`);
+            `Avvia streaming su "${display.name}"`);
     }
 
     _stopAll() {
         for (const display of this._active()) {
             this._call('StopStream', new GLib.Variant('(s)', [streamUnit(display.uuid)]),
-                `停止投影「${display.name}」`);
+                `Ferma streaming "${display.name}"`);
         }
     }
 
     _openGui() {
-        // gtk-launch 為阻塞式程式，用 Gio.Subprocess 非同步執行並檢查結果。
+        // gtk-launch è un comando bloccante, usato Gio.Subprocess per esecuzione async e verifica risultato.
         try {
             const proc = Gio.Subprocess.new(
                 ['gtk-launch', GUI_DESKTOP_ID], Gio.SubprocessFlags.STDERR_PIPE);
@@ -216,14 +216,14 @@ class Project2ScreenToggle extends QuickMenuToggle {
                 try {
                     const [, , stderr] = p.communicate_utf8_finish(result);
                     if (!p.get_successful())
-                        Main.notifyError('投影螢幕', `無法開啟 p2s 設定：${stderr.trim() || '未安裝 p2s-gui？'}`);
+                        Main.notifyError('Schermo proiettore', `Impossibile aprire p2s Impostazioni: ${stderr.trim() || 'p2s-gui non installato?'}`);
                 } catch (e) {
                     if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                        Main.notifyError('投影螢幕', `無法開啟 p2s 設定：${e.message}`);
+                        Main.notifyError('Schermo proiettore', `Impossibile aprire p2s Impostazioni: ${e.message}`);
                 }
             });
         } catch (e) {
-            Main.notifyError('投影螢幕', `無法開啟 p2s 設定：${e.message}`);
+            Main.notifyError('Schermo proiettore', `Impossibile aprire p2s Impostazioni: ${e.message}`);
         }
         this.menu.close();
     }
@@ -246,7 +246,7 @@ class Project2ScreenIndicator extends SystemIndicator {
         super();
         this._toggle = new Project2ScreenToggle();
         this.quickSettingsItems.push(this._toggle);
-        // 只在投影中顯示面板圖示。
+        // Mostra icona pannello solo durante streaming.
         this._indicator = this._addIndicator();
         this._indicator.iconName = 'video-display-symbolic';
         this._toggle.bind_property('checked', this._indicator, 'visible',

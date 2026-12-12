@@ -8,6 +8,11 @@ def main() -> int:
     try:
         from .app import Application
     except (ImportError, ValueError) as error:
-        print(f"p2s-gui: 請安裝 python3-gobject gtk4 libadwaita：{error}", file=sys.stderr)
+        from .. import _
+
+        print(
+            f"p2s-gui: {_('Please install python3-gobject gtk4 libadwaita')}: {error}",
+            file=sys.stderr,
+        )
         return 1
     return Application().run(sys.argv)

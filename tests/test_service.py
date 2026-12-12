@@ -102,7 +102,7 @@ def test_gui_diagnostics_execute_uses_privileged_runner():
 def test_gui_diagnostics_execute_stops_after_authorization_failure():
     runner = Mock()
     runner.run_privileged.return_value = 126
-    with pytest.raises(RuntimeError, match="exit code 126"):
+    with pytest.raises(RuntimeError, match="Configurazione fallita.*codice di uscita 126"):
         DiagnosticsService(runner).execute(
             [["sudo", "dnf", "install", "iw"], ["sudo", "dnf", "install", "other"]], graphical=True
         )
@@ -126,5 +126,5 @@ def test_manager_unknown_state_is_reported_instead_of_assumed_idle():
             }
         ),
     )
-    with pytest.raises(RuntimeError, match="未知"):
+    with pytest.raises(RuntimeError, match="Stato ricevitore sconosciuto restituito dal Manager"):
         ReceiverService(GnomeBackend(runner)).status()
