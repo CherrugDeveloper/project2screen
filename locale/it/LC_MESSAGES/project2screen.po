@@ -1,16 +1,16 @@
 # Italian translations for project2screen.
-# Copyright (C) 2024 Marco Aquilante
+# Copyright (C) 2026 CherrugDeveloper
 # This file is distributed under the same license as the project2screen project.
-# Marco Aquilante <marco.aquilante@gmail.com>, 2024.
+# CherrugDeveloper <cherrugdeveloper@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: project2screen 0.2.0\n"
-"Report-Msgid-Bugs-To: marco.aquilante@gmail.com\n"
-"POT-Creation-Date: 2024-01-01 00:00:00+0000\n"
-"PO-Revision-Date: 2024-01-01 00:00:00+0000\n"
-"Last-Translator: Marco Aquilante <marco.aquilante@gmail.com>\n"
-"Language-Team: Italian <marco.aquilante@gmail.com>\n"
+"Report-Msgid-Bugs-To: cherrugdeveloper@gmail.com\n"
+"POT-Creation-Date: 2026-12-13 03:00:00+0000\n"
+"PO-Revision-Date: 2026-12-13 03:00:00+0000\n"
+"Last-Translator: CherrugDeveloper <cherrugdeveloper@gmail.com>\n"
+"Language-Team: Italian <cherrugdeveloper@gmail.com>\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -18,53 +18,53 @@ msgstr ""
 
 # CLI strings
 msgid "Fedora wireless display diagnostics and launcher"
-msgstr "Diagnostica e avvio display wireless Fedora"
+msgstr "Diagnostica e lanciatore per display wireless su Fedora"
 
 msgid "Plan package and firewall changes"
-msgstr "Pianifica modifiche a pacchetti e firewall"
+msgstr "Pianifica le modifiche a pacchetti e firewall"
 
 msgid "Show what would be done without executing"
-msgstr "Mostra cosa verrebbe fatto senza eseguire"
+msgstr "Mostra le azioni senza eseguirle"
 
 msgid "Execute without prompting"
 msgstr "Esegui senza chiedere conferma"
 
 msgid "Cast to a discovered receiver"
-msgstr "Invia a un ricevitore scoperto"
+msgstr "Trasmetti a un ricevitore rilevato"
 
 msgid "Stop the current cast"
-msgstr "Arresta la corrente trasmissione"
+msgstr "Interrompi la trasmissione corrente"
 
 msgid "Stop request sent. Older UI version requires manual stop in GNOME Network Displays"
-msgstr "Richiesta di arresto inviata. Versione UI precedente richiede arresto manuale in GNOME Network Displays"
+msgstr "Richiesta di interruzione inviata. Le versioni precedenti dell'interfaccia richiedono l'interruzione manuale in GNOME Network Displays"
 
 msgid "No receivers found; please check TV display mode and try again"
-msgstr "Nessun ricevitore trovato; controlla la modalità display TV e riprova"
+msgstr "Nessun ricevitore trovato; controlla la modalità display della TV e riprova"
 
 msgid "Select receiver number: "
-msgstr "Seleziona numero ricevitore: "
+msgstr "Seleziona il numero del ricevitore: "
 
 msgid "Please enter a valid receiver number"
-msgstr "Inserire un numero ricevitore valido"
+msgstr "Inserisci un numero di ricevitore valido"
 
 msgid "Receiver number out of range"
-msgstr "Numero ricevitore fuora intervallo"
+msgstr "Numero del ricevitore fuori intervallo"
 
 msgid "This version does not have a Manager control interface available; opening UI, please scan, select, and stop in the window."
-msgstr "Questa versione non ha un'interfaccia di controllo Manager disponibile; aprere UI, per favore scansiona, seleziona e arresta nella finestra."
+msgstr "Questa versione non dispone di un'interfaccia di controllo Manager; apertura interfaccia in corso, per favore scansiona, seleziona e interrompi nella finestra."
 
 msgid "Start request sent. Verify successful streaming on receiver and display."
-msgstr "Richiesta di avvio inviata. Verifica streaming riuscito sul ricevitore e display."
+msgstr "Richiesta di avvio inviata. Verifica che lo streaming sia attivo sul ricevitore e sul display."
 
 msgid "No changes to apply automatically"
 msgstr "Nessuna modifica da applicare automaticamente"
 
 msgid "Execute the above setup? [y/N] "
-msgstr "Esegui l'impostazione sopra? [y/N] "
+msgstr "Eseguire la configurazione sopra indicata? [s/N] "
 
 # Runner strings
 msgid "Cannot execute command {args}: {error}"
-msgstr "Impossibile eseguire comando {args}: {error}"
+msgstr "Impossibile eseguire il comando {args}: {error}"
 
 msgid "Setup failed (exit code {code}): {args}\n{output}"
 msgstr "Configurazione fallita (codice di uscita {code}): {args}\n{output}"
@@ -73,33 +73,33 @@ msgid "Setup failed (exit code {code}): {command}"
 msgstr "Configurazione fallita (codice di uscita {code}): {command}"
 
 msgid "GUI only allows package installation and firewall port opening commands"
-msgstr "GUI permette solo comandi di installazione pacchetti e apertura porta firewall"
+msgstr "La GUI permette solo l'installazione di pacchetti e l'apertura delle porte del firewall"
 
 msgid "Fix reference"
 msgstr "Riferimento correzione"
 
 # Cast strings
 msgid "D-Bus Manager response analysis error: {error}"
-msgstr "Errore di analisi della risposta Manager D-Bus: {error}"
+msgstr "Errore di analisi della risposta del Manager D-Bus: {error}"
 
 msgid "GNOME Network Displays UI (in window scan and select)"
-msgstr "GNOME Network Displays UI (nella finestra scansione e seleziona)"
+msgstr "Interfaccia GNOME Network Displays (scansione e selezione nella finestra)"
 
 msgid "GNOME Network Displays not installed; run 'p2s setup --dry-run' first"
-msgstr "GNOME Network Displays non installato; esegui 'p2s setup --dry-run' prima"
+msgstr "GNOME Network Displays non installato; esegui prima 'p2s setup --dry-run'"
 
 msgid "Cannot launch projection UI"
-msgstr "Impossibile avviare interfaccia proiezione"
+msgstr "Impossibile avviare l'interfaccia di proiezione"
 
 msgid "Unknown receiver state returned by Manager"
-msgstr "Stato ricevitore sconosciuto restituito dal Manager"
+msgstr "Stato del ricevitore sconosciuto restituito dal Manager"
 
 # Doctor strings
 msgid "P2P Wi-Fi Mode"
-msgstr "Modalità P2P Wi-Fi"
+msgstr "Modalità Wi-Fi P2P"
 
 msgid "NetworkManager P2P Device"
-msgstr "Dispositivo NetworkManager P2P"
+msgstr "Dispositivo P2P NetworkManager"
 
 msgid "NetworkManager"
 msgstr "NetworkManager"
@@ -123,16 +123,16 @@ msgid "GNOME Network Displays"
 msgstr "GNOME Network Displays"
 
 msgid "ffmpeg H264 encoder"
-msgstr "Codec H264 encoder"
+msgstr "Codificatore H264 ffmpeg"
 
 msgid "MPEG-TS mux"
-msgstr "MPEG-TS mux"
+msgstr "Mux MPEG-TS"
 
 msgid "PipeWire source"
-msgstr "PipeWire source"
+msgstr "Sorgente PipeWire"
 
 msgid "Missing host components; verify Flatpak codec sandbox via UI"
-msgstr "Componenti mancanti su host; codec sandbox Flatpak da verificare tramite UI"
+msgstr "Componenti host mancanti; verifica la sandbox dei codec Flatpak tramite l'interfaccia"
 
 msgid "Firewall {type} {port}"
 msgstr "Firewall {type} {port}"
@@ -147,7 +147,7 @@ msgid "RTP UDP Port"
 msgstr "Porta UDP RTP"
 
 msgid "RTP/RTCP UDP ports are blocked by the receiver; there are no fixed ports to open."
-msgstr "Le porte RTP/RTCP UDP vengono negate dal ricevitore; non ci sono porte fisse da aprire."
+msgstr "Le porte UDP RTP/RTCP sono bloccate dal ricevitore; non ci sono porte fisse da aprire."
 
 msgid "No output"
 msgstr "Nessun output"
@@ -157,7 +157,7 @@ msgstr "Controllo completato"
 
 # Model strings
 msgid "Disconnected"
-msgstr "Non connesso"
+msgstr "Disconnesso"
 
 msgid "Scanning…"
 msgstr "Scansione in corso…"
@@ -172,13 +172,13 @@ msgid "Checking…"
 msgstr "Controllo in corso…"
 
 msgid "Waiting for authorization and fix completion…"
-msgstr "Attesa autorizzazione e completamento correzione…"
+msgstr "In attesa dell'autorizzazione e del completamento della correzione…"
 
 msgid "Legacy/Manager interface unavailable, please launch GNOME Network Displays manually"
-msgstr "Interfaccia Legacy/Manager non disponibile, avvia manualmente GNOME Network Displays"
+msgstr "Interfaccia Legacy/Manager non disponibile, avvia GNOME Network Displays manualmente"
 
 msgid "Please select a receiver"
-msgstr "Seleziona un ricevitore"
+msgstr "Per favore, seleziona un ricevitore"
 
 msgid "Receiver not found, please rescan"
 msgstr "Ricevitore non trovato, ripeti la scansione"
@@ -196,9 +196,9 @@ msgid "Error"
 msgstr "Errore"
 
 msgid "No receivers found, enable TV display mode and rescan"
-msgstr "Nessun ricevitore trovato, abilitare la modalità display della TV e ripetere la scansione"
+msgstr "Nessun ricevitore trovato, abilita la modalità display della TV e ripeti la scansione"
 
-# GUI strings (NEW)
+# GUI strings
 msgid "Project2Screen · Wireless Display"
 msgstr "Project2Screen · Display wireless"
 
@@ -206,13 +206,13 @@ msgid "Select receiver"
 msgstr "Seleziona ricevitore"
 
 msgid "TV must have Miracast or Chromecast receiver mode enabled."
-msgstr "Il TV deve avere abilitata la modalità ricevitore Miracast o Chromecast."
+msgstr "La TV deve avere la modalità ricevitore Miracast o Chromecast abilitata."
 
 msgid "No receivers found"
 msgstr "Nessun ricevitore trovato"
 
 msgid "Rescan"
-msgstr "Rifare la scansione"
+msgstr "Nuova scansione"
 
 msgid "Connect"
 msgstr "Connetti"
@@ -230,25 +230,25 @@ msgid "Environment Check"
 msgstr "Controllo ambiente"
 
 msgid "Press check to get environment information."
-msgstr "Premi controlla per ottenere informazioni sull'ambiente."
+msgstr "Premi verifica per ottenere informazioni sull'ambiente."
 
 msgid "Re-check"
-msgstr "Verifica"
+msgstr "Riverifica"
 
 msgid "One-click Fix"
-msgstr "Correzione rapida"
+msgstr "Correzione con un clic"
 
 msgid "Connection request sent, waiting for receiver and sharing authorization…"
-msgstr "Richiesta di connessione inviata, attesa autorizzazione ricevitore e condivisione…"
+msgstr "Richiesta di connessione inviata, in attesa dell'autorizzazione del ricevitore e della condivisione…"
 
 msgid "Stop request sent, waiting for status confirmation…"
-msgstr "Richiesta di arresto inviata, attesa conferma stato…"
+msgstr "Richiesta di interruzione inviata, in attesa della conferma di stato…"
 
 msgid "Scan and stop casting in GNOME Network Displays"
-msgstr "Scansiona e arresta la trasmissione in GNOME Network Displays"
+msgstr "Scansiona e interrompi la trasmissione in GNOME Network Displays"
 
 msgid "Confirm environment fix?"
-msgstr "Conferma correzione ambiente?"
+msgstr "Confermare la correzione dell'ambiente?"
 
 msgid "Cancel"
 msgstr "Annulla"
@@ -257,10 +257,10 @@ msgid "Apply fix"
 msgstr "Applica correzione"
 
 msgid "Fix completed, please re-check"
-msgstr "Correzione completata, per favore ricalcola"
+msgstr "Correzione completata, per favore riverifica"
 
 msgid "Please install python3-gobject gtk4 libadwaita"
-msgstr "Per favore installa python3-gobject gtk4 libadwaita"
+msgstr "Per favore installa python3-gobject, gtk4, libadwaita"
 
 msgid "Error: {message}"
 msgstr "Errore: {message}"

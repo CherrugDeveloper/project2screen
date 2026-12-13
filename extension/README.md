@@ -6,7 +6,7 @@ L'estensione comunica direttamente con il Manager di GNOME Network Displays tram
 
 - **Elenco ricevitori**: ogni voce mostra nome e protocollo (Miracast / Chromecast), un click avvia la proiezione
 - **In proiezione**: il pulsante si illumina mostrando "Proiettando: <nome>", chiudendo il pulsante si ferma
-- **Apri impostazioni p2s**: esegue `gtk-launch io.github.aquilawei.Project2Screen`
+- **Apri impostazioni p2s**: esegue `gtk-launch io.github.CherrugDeveloper.Project2Screen`
 - **Manager non esistente** (non installato o versione obsoleta): il menu mostra un messaggio e può aprire l'interfaccia grafica
 
 Attualmente supporta GNOME Shell **51** (Fedora 45). Licenza MIT.
@@ -17,14 +17,14 @@ Attualmente supporta GNOME Shell **51** (Fedora 45). Licenza MIT.
 cd extension
 npm install          # Install eslint
 npm run lint         # Controlla extension.js
-make pack            # Output in build/project2screen@aquilawei.github.io.shell-extension.zip
+make pack            # Output in build/project2screen@CherrugDeveloper.github.io.shell-extension.zip
 make install         # Pack e installa in ~/.local/share/gnome-shell/extensions/
 ```
 
 Per abilitare (su Wayland serve riavvio Shell):
 
 ```bash
-gnome-extensions enable project2screen@aquilawei.github.io
+gnome-extensions enable project2screen@CherrugDeveloper.github.io
 ```
 
 Test annidati:

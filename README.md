@@ -52,7 +52,7 @@ Nella directory del progetto esegui i seguenti comandi:
 5. Abilita l'estensione:
 
    ```bash
-   gnome-extensions enable project2screen@aquilawei.github.io
+   gnome-extensions enable project2screen@CherrugDeveloper.github.io
    ```
 
    Poi **esci e riloggi**. Nella schermata rapida (il menu con Wi-Fi/Bluetooth) apparirà il pulsante "Schermo proiettore"; quando in proiezione apparirà l'icona dello schermo nella barra delle applicazioni.
@@ -60,7 +60,7 @@ Nella directory del progetto esegui i seguenti comandi:
 Se non trovi il pulsante, esegui i seguenti comandi per controllare:
 
 ```bash
-gnome-extensions info project2screen@aquilawei.github.io
+gnome-extensions info project2screen@CherrugDeveloper.github.io
 journalctl --user -b | grep -i project2screen
 ```
 
@@ -98,7 +98,7 @@ p2s cast --stop
 
 ## Installazione da GitHub Releases
 
-Scarica l'RPM Fedora 45 da [GitHub Releases](https://github.com/AquilaWei/project2screen/releases/latest). Esegui il comando seguente nella directory di download:
+Scarica l'RPM Fedora 45 da [GitHub Releases](https://github.com/CherrugDeveloper/project2screen/releases/latest). Esegui il comando seguente nella directory di download:
 
 ```bash
 sudo dnf install ./project2screen-*.rpm
@@ -107,7 +107,7 @@ sudo dnf install ./project2screen-*.rpm
 Successivamente, segui i passaggi precedenti per verificare l'ambiente e abilitare l'estensione. In alternativa, puoi installare il pacchetto zip indipendentemente, quindi abilita l'estensione e riavvia la sessione:
 
 ```bash
-gnome-extensions install --force project2screen@aquilawei.github.io.shell-extension.zip
+gnome-extensions install --force project2screen@CherrugDeveloper.github.io.shell-extension.zip
 ```
 
 I risultati di doctor riportano OK/WARN/FAIL; FAIL restituisce 1; AccessDenied indica impossibilità di determinare lo stato. Il dry-run di setup elenca solo il piano; l'esecuzione reale richiede input `y` dopo aver inserito `sudo`, interrompe in caso di errore, potrebbe aver completato parzialmente i cambiamenti. Le correzioni del firewall agiscono sulla zona predefinita, UDP port è negoziato con ricevitore, non apertura generica.
@@ -120,7 +120,7 @@ L'RPM fornisce l'ingresso GUI; necessario solo da sorgente installazione:
 
 ```bash
 mkdir -p ~/.local/share/applications
-cp data/io.github.aquilawei.Project2Screen.desktop ~/.local/share/applications/
+cp data/io.github.CherrugDeveloper.Project2Screen.desktop ~/.local/share/applications/
 ```
 
 Aggiungi Super+K, mantenendo eventuali scorciatoie esistenti; usa percorsi assoluti per evitare differenze PATH di GNOME:

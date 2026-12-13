@@ -18,7 +18,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw  # noqa: E402, I001
 
-APP_ID = "io.github.aquilawei.Project2Screen"
+APP_ID = "io.github.CherrugDeveloper.Project2Screen"
 
 
 class SwitchApp(Adw.Application):

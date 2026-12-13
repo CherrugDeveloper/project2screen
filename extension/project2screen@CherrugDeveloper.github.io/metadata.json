@@ -1,8 +1,8 @@
 {
-  "uuid": "project2screen@aquilawei.github.io",
+  "uuid": "project2screen@CherrugDeveloper.github.io",
   "name": "Schermo proiettore",
   "description": "Aggiunge il pulsante 'Schermo proiettore' nelle impostazioni rapide, permette di proiettare su TV o ricevitore tramite GNOME Network Displays.",
   "shell-version": ["51"],
-  "url": "https://github.com/aquilawei/project2screen",
+  "url": "https://github.com/CherrugDeveloper/project2screen",
   "license": "MIT"
 }

@@ -7,7 +7,7 @@ Version:        %{p2s_version}
 Release:        1%{?dist}
 Summary:        Fedora wireless display diagnostics and GTK launcher
 License:        MIT
-URL:            https://github.com/AquilaWei/project2screen
+URL:            https://github.com/CherrugDeveloper/project2screen
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildRequires:  python3-devel
@@ -46,13 +46,13 @@ integration, with a GTK desktop interface and GNOME Shell extension.
 # Install Italian translations
 mkdir -p %{buildroot}%{_datadir}/locale/it/LC_MESSAGES
 cp -a locale/it/LC_MESSAGES/*.mo %{buildroot}%{_datadir}/locale/it/LC_MESSAGES/
-install -Dpm0644 data/io.github.aquilawei.Project2Screen.desktop \
-    %{buildroot}%{_datadir}/applications/io.github.aquilawei.Project2Screen.desktop
-install -Dpm0644 data/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg \
-    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg
+install -Dpm0644 data/io.github.CherrugDeveloper.Project2Screen.desktop \
+    %{buildroot}%{_datadir}/applications/io.github.CherrugDeveloper.Project2Screen.desktop
+install -Dpm0644 data/icons/hicolor/scalable/apps/io.github.CherrugDeveloper.Project2Screen.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.CherrugDeveloper.Project2Screen.svg
 %if %{with extension}
 mkdir -p %{buildroot}%{_datadir}/gnome-shell/extensions
-cp -a extension/project2screen@aquilawei.github.io \
+cp -a extension/project2screen@CherrugDeveloper.github.io \
     %{buildroot}%{_datadir}/gnome-shell/extensions/
 %endif
 
@@ -65,15 +65,15 @@ cp -a extension/project2screen@aquilawei.github.io \
 %license LICENSE
 %{_bindir}/p2s
 %{_bindir}/p2s-gui
-%{_datadir}/applications/io.github.aquilawei.Project2Screen.desktop
-%{_datadir}/icons/hicolor/scalable/apps/io.github.aquilawei.Project2Screen.svg
+%{_datadir}/applications/io.github.CherrugDeveloper.Project2Screen.desktop
+%{_datadir}/icons/hicolor/scalable/apps/io.github.CherrugDeveloper.Project2Screen.svg
 %{_datadir}/locale/it/LC_MESSAGES/
 %if %{with extension}
-%{_datadir}/gnome-shell/extensions/project2screen@aquilawei.github.io/
+%{_datadir}/gnome-shell/extensions/project2screen@CherrugDeveloper.github.io/
 %endif
 
 %changelog
-* Thu Nov 05 2026 AquilaWei - 0.2.0-1
+* Thu Nov 05 2026 CherrugDeveloper - 0.2.0-1
 - Ship GTK application and GNOME quick settings extension with CLI diagnostics.
-* Tue Nov 03 2026 AquilaWei
+* Tue Nov 03 2026 CherrugDeveloper
 - Initial Fedora packaging with shared CLI and GTK interface.

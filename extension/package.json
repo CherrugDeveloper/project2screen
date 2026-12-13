@@ -4,7 +4,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "lint": "eslint project2screen@aquilawei.github.io"
+    "lint": "eslint project2screen@CherrugDeveloper.github.io"
   },
   "devDependencies": {
     "eslint": "^9.0.0",

@@ -1,4 +1,4 @@
-UUID := project2screen@aquilawei.github.io
+UUID := project2screen@CherrugDeveloper.github.io
 
 .PHONY: pack lint install clean
 

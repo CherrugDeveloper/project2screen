@@ -11,7 +11,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 const BUS_NAME = 'org.gnome.NetworkDisplays.Manager';
 const OBJECT_PATH = '/org/gnome/NetworkDisplays/Manager';
 const INTERFACE = 'org.gnome.NetworkDisplays.Manager';
-const GUI_DESKTOP_ID = 'io.github.aquilawei.Project2Screen';
+const GUI_DESKTOP_ID = 'io.github.CherrugDeveloper.Project2Screen';
 
 // Stati in base a GNOME Network Displays upstream da8f4de src/nd-sink.h:36-42
 // (coerente con src/project2screen/cast.py); enumerate espliciti invece di intervalli numerici,

@@ -17,7 +17,7 @@ from ..runner import SystemRunner, privileged_command  # noqa: E402
 from ..service import DiagnosticsService, default_receivers  # noqa: E402
 from .model import ViewModel  # noqa: E402
 
-APP_ID = "io.github.aquilawei.Project2Screen"
+APP_ID = "io.github.CherrugDeveloper.Project2Screen"
 
 
 class Window(Adw.ApplicationWindow):

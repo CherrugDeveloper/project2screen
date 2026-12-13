@@ -54,7 +54,7 @@ actionlint: not installed; using YAML syntax fallback
 
 exit 0. Questo non equivalente a controllo semantico GitHub Actions di actionlint. Senza repo remoto, due workflow non eseguiti su GitHub né Release create.
 
-Configurazione CI Fedora 44, sistema GI/GTK/Adw, Xvfb e D-Bus sessione. Dipendenza workflow Release: lint/test → build RPM (con container installazione verificata) → pack zip → notes/checksums → upload artifact → verifica checksum → draft creation e allegati → infine pubblica. Se build o upload fallisce, non esegue passo pubblicazione. Zip usa direttamente `gnome-extensions pack extension/project2screen@aquilawei.github.io --out-dir dist/`, senza script build extension.
+Configurazione CI Fedora 44, sistema GI/GTK/Adw, Xvfb e D-Bus sessione. Dipendenza workflow Release: lint/test → build RPM (con container installazione verificata) → pack zip → notes/checksums → upload artifact → verifica checksum → draft creation e allegati → infine pubblica. Se build o upload fallisce, non esegue passo pubblicazione. Zip usa direttamente `gnome-extensions pack extension/project2screen@CherrugDeveloper.github.io --out-dir dist/`, senza script build extension.
 
 `packaging/release-notes.py` estrae solo paragrafo CHANGELOG corrispondente alla versione richiesta, fallisce mancante o vuoto; test conferma non mescola Unreleased o altre versioni.
 
@@ -87,14 +87,14 @@ rpmlib(PayloadIsZstd) <= 5.4.18-1
 
 ```text
 $ rpm -qpl dist/project2screen-0.1.0-1.fc44.noarch.rpm | rg gnome-shell/extensions
-/usr/share/gnome-shell/extensions/project2screen@aquilawei.github.io
-/usr/share/gnome-shell/extensions/project2screen@aquilawei.github.io/extension.js
-/usr/share/gnome-shell/extensions/project2screen@aquilawei.github.io/metadata.json
+/usr/share/gnome-shell/extensions/project2screen@CherrugDeveloper.github.io
+/usr/share/gnome-shell/extensions/project2screen@CherrugDeveloper.github.io/extension.js
+/usr/share/gnome-shell/extensions/project2screen@CherrugDeveloper.github.io/metadata.json
 ```
 
 ```text
-$ unzip -l dist/project2screen@aquilawei.github.io.shell-extension.zip
-Archive:  dist/project2screen@aquilawei.github.io.shell-extension.zip
+$ unzip -l dist/project2screen@CherrugDeveloper.github.io.shell-extension.zip
+Archive:  dist/project2screen@CherrugDeveloper.github.io.shell-extension.zip
   Length      Date    Time    Name
   ---------  ---------- -----   ----
       309  11-03-2026 20:22   metadata.json
@@ -118,5 +118,5 @@ Versione CLI e GUI (inclusi Gtk/Adw) importati con successo. Due container termi
 ## Limiti rimanenti
 
 - Actionlint non installato, solo controllo sintassi YAML passato; nessun repo remoto, GitHub Actions/Release non eseguiti realmente.
-- URL GitHub ancora placeholder specifico https://github.com/AquilaWei/project2screen.
+- URL GitHub ancora placeholder specifico https://github.com/CherrugDeveloper/project2screen.
 - Test container non equivale a proiezione TV reale, abilitazione quick settings o pkexec verifica hardware reale; questi rimangono da verificare dall'utente.

@@ -12,11 +12,11 @@ elif [[ $# != 0 ]]; then
     echo 'Usage: packaging/build-rpm.sh [--without-extension]' >&2
     exit 2
 else
-    test -f extension/project2screen@aquilawei.github.io/metadata.json || {
+    test -f extension/project2screen@CherrugDeveloper.github.io/metadata.json || {
         echo 'Extension missing; integrate it first or explicitly use --without-extension' >&2
         exit 1
     }
-    source_paths+=(extension/project2screen@aquilawei.github.io)
+    source_paths+=(extension/project2screen@CherrugDeveloper.github.io)
 fi
 version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
 stage_dir=$(mktemp -d)
@@ -44,7 +44,7 @@ podman run --rm --security-opt label=disable \
             tar -xzf /input/project2screen-"$1".tar.gz -C /tmp
             cd /tmp/project2screen-"$1"
             mkdir -p dist
-            gnome-extensions pack extension/project2screen@aquilawei.github.io --out-dir dist/
+            gnome-extensions pack extension/project2screen@CherrugDeveloper.github.io --out-dir dist/
             unzip -l dist/*.zip
             cp dist/*.zip /output/
         fi
