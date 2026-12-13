@@ -76,7 +76,9 @@ class GnomeBackend:
                         raise TypeError(f"Displays.{field} type error")
             return displays
         except (KeyError, TypeError, json.JSONDecodeError) as error:
-            raise RuntimeError(_("Errore di analisi della risposta Manager D-Bus: {error}").format(error=error)) from error
+            raise RuntimeError(
+                _("D-Bus Manager response analysis error: {error}").format(error=error)
+            ) from error
 
     def discover(self) -> list[Receiver]:
         """Probe interface first; only absence uses UI fallback, malformed replies fail."""
@@ -104,7 +106,9 @@ class GnomeBackend:
                 for d in displays
             ]
         except (KeyError, TypeError, json.JSONDecodeError) as error:
-            raise RuntimeError(_("Errore di analisi della risposta Manager D-Bus: {error}").format(error=error)) from error
+            raise RuntimeError(
+                _("D-Bus Manager response analysis error: {error}").format(error=error)
+            ) from error
 
     def _call(self, method: str, value: str) -> None:
         result = self.runner.run(["busctl", "--user", "call", BUS, PATH, BUS, method, "s", value])

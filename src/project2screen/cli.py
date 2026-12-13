@@ -6,8 +6,7 @@ import shlex
 import sys
 from dataclasses import asdict
 
-from . import _
-from . import get_version
+from . import _, get_version
 from .cast import CastBackend, GnomeBackend
 from .doctor import doctor
 from .runner import Runner, SystemRunner
@@ -18,7 +17,9 @@ def cast_flow(backend: CastBackend, stop: bool) -> None:
     """Ask for a receiver once; invalid selections fail without starting a stream."""
     if stop:
         backend.stop()
-        print(_("Stop request sent. Older UI version requires manual stop in GNOME Network Displays"))
+        print(
+            _("Stop request sent. Older UI version requires manual stop in GNOME Network Displays")
+        )
         return
     receivers = backend.discover()
     if not receivers:
@@ -34,8 +35,10 @@ def cast_flow(backend: CastBackend, stop: bool) -> None:
     receiver = receivers[selected - 1]
     if receiver.uuid == "ui":
         print(
-            _("This version does not have a Manager control interface available; "
-              "opening UI, please scan, select, and stop in the window.")
+            _(
+                "This version does not have a Manager control interface available; "
+                "opening UI, please scan, select, and stop in the window."
+            )
         )
     backend.start(receiver)
     print(_("Start request sent. Verify successful streaming on receiver and display."))
@@ -48,12 +51,16 @@ def main(
     backend: CastBackend | None = None,
 ) -> int:
     """Convert operational failures to nonzero exit status without hiding their messages."""
-    parser = argparse.ArgumentParser(prog="p2s", description=_("Fedora wireless display diagnostics and launcher"))
+    parser = argparse.ArgumentParser(
+        prog="p2s", description=_("Fedora wireless display diagnostics and launcher")
+    )
     parser.add_argument("--version", action="version", version=get_version())
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor").add_argument("--json", action="store_true")
     setup = commands.add_parser("setup", description=_("Plan package and firewall changes"))
-    setup.add_argument("--dry-run", action="store_true", help=_("Show what would be done without executing"))
+    setup.add_argument(
+        "--dry-run", action="store_true", help=_("Show what would be done without executing")
+    )
     setup.add_argument("--yes", action="store_true", help=_("Execute without prompting"))
     cast_parser = commands.add_parser("cast", description=_("Cast to a discovered receiver"))
     cast_parser.add_argument("--stop", action="store_true", help=_("Stop the current cast"))
@@ -80,7 +87,7 @@ def dispatch(args, runner: Runner, backend: CastBackend | None) -> int:
             for check in checks:
                 print(f"[{check.status}] {check.name}: {check.detail}")
                 if check.fix_command:
-                    print(f"  Fix reference: {check.fix_command}")
+                    print(f"  {_('Fix reference')}: {check.fix_command}")
         return int(any(c.status == "FAIL" for c in checks))
     commands = diagnostics.plan(checks)
     for command in commands:
@@ -89,6 +96,8 @@ def dispatch(args, runner: Runner, backend: CastBackend | None) -> int:
         print(_("No changes to apply automatically"))
     if args.dry_run:
         return 0
-    if commands and (args.yes or input(_("Execute the above setup? [y/N] ").strip().lower() == "y")):
+    if commands and (
+        args.yes or input(_("Execute the above setup? [y/N] ").strip().lower() == "y")
+    ):
         diagnostics.execute(commands)
     return 0

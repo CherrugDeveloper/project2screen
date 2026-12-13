@@ -11,7 +11,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
-from .. import _
+from .. import _  # noqa: E402
 from ..cast import Receiver  # noqa: E402
 from ..runner import SystemRunner, privileged_command  # noqa: E402
 from ..service import DiagnosticsService, default_receivers  # noqa: E402
@@ -25,9 +25,7 @@ class Window(Adw.ApplicationWindow):
 
     def __init__(self, application, receivers=None, diagnostics=None):
         """Inject services for UI tests; widget construction performs no host I/O."""
-        super().__init__(
-            application=application, title=_("Project2Screen · Wireless Display")
-        )
+        super().__init__(application=application, title=_("Project2Screen · Wireless Display"))
         self.set_default_size(760, 640)
         runner = SystemRunner()
         self.receivers = receivers or default_receivers(runner)
@@ -234,7 +232,7 @@ class Window(Adw.ApplicationWindow):
         self.check_text.set_text(
             "\n\n".join(
                 f"[{c.status}] {c.name}\n{c.detail}"
-                + (f"\nFix reference: {c.fix_command}" if c.fix_command else "")
+                + (f"\n{_('Fix reference')}: {c.fix_command}" if c.fix_command else "")
                 for c in self.model.checks
             )
         )
@@ -248,7 +246,10 @@ class Window(Adw.ApplicationWindow):
         dialog = Adw.MessageDialog(
             transient_for=self,
             heading=_("Confirm environment fix?"),
-            body=text + _("\n\nAdministrator authorization will be required. Failures will stop immediately."),
+            body=text
+            + _(
+                "\n\nAdministrator authorization will be required. Failures will stop immediately."
+            ),
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("apply", _("Apply fix"))

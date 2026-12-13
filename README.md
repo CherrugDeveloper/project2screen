@@ -180,12 +180,15 @@ Push/PR eseguono ruff e test GTK sotto Xvfb; workflow Release verifica tag/versi
 Questo progetto utilizza il sistema di internazionalizzazione gettext con file .po/.mo per supportare traduzioni multiple. L'italiano è la lingua predefinita. Per aggiungere nuove traduzioni:
 
 ```bash
-# Genera file .po vuovo per nuova lingua (es. francese)
-msginit --input=locale/project2screen.pot --locale=fr.po --output=fr.po
+# Genera file .pot (template) di base
+pybabel extract -k _ -k _lazy -o locale/project2screen.pot .
+
+# Genera file .po per nuova lingua (es. francese)
+msginit --input=locale/project2screen.pot --locale=fr --output=locale/fr/LC_MESSAGES/project2screen.po
 
 # Aggiorna file .po esistenti
-pybabel extract -k _ -k_lazy -o locale/project2screen.pot .
 pybabel update -i locale/project2screen.pot -d locale -l it
 
 # Compila file .po in .mo
 pybabel compile -d locale -l it
+```

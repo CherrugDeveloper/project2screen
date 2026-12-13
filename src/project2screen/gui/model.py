@@ -17,24 +17,24 @@ class ViewModel:
     commands: tuple[tuple[str, ...], ...] = ()
     operation: str = ""
     state: str = "idle"
-    detail: str = _("Non connesso")
+    detail: str = _("Disconnected")
     legacy: bool = False
 
     @property
     def empty_description(self) -> str:
         """Explain how to retry empty discovery instead of leaving an unexplained blank list."""
-        return "" if self.receivers else _("Nessun ricevitore trovato, abilitare la modalità display della TV e ripetere la scansione")
+        return "" if self.receivers else _("No receivers found, enable TV display mode and rescan")
 
     def begin(self, operation: str) -> "ViewModel":
         """Disable overlapping operations; the caller must wait for the current result."""
         if self.operation:
-            raise RuntimeError(_("Operazione ancora in corso"))
+            raise RuntimeError(_("Operation still in progress"))
         text = {
-            "scan": _("Scansione in corso…"),
-            "start": _("Connessione in corso…"),
-            "stop": _("Disconnessione in corso…"),
-            "doctor": _("Controllo in corso…"),
-            "fix": _("Attesa autorizzazione e completamento correzione…"),
+            "scan": _("Scanning…"),
+            "start": _("Connecting…"),
+            "stop": _("Disconnecting…"),
+            "doctor": _("Checking…"),
+            "fix": _("Waiting for authorization and fix completion…"),
             "status": self.detail,
         }
         return replace(self, operation=operation, detail=text[operation])
@@ -48,28 +48,28 @@ class ViewModel:
             receivers=tuple(r for r in receivers if r.uuid != "ui"),
             legacy=legacy,
             state="idle",
-            detail=_(
-                "Legacy o Manager non disponibile, aprire operazione GND"
-            )
+            detail=_("Legacy or Manager unavailable, opening GND operation")
             if legacy
-            else _("Seleziona un ricevitore")
+            else _("Please select a receiver")
             if receivers
-            else _("Ricevitore non trovato, ripeti la scansione"),
+            else _("Receiver not found, please rescan"),
         )
 
     def diagnosed(
         self, checks: tuple[CheckResult, ...], commands: tuple[tuple[str, ...], ...]
     ) -> "ViewModel":
         """Only a completed diagnostic result enables remediation confirmation."""
-        return replace(self, operation="", checks=checks, commands=commands, detail=_("Controllo completato"))
+        return replace(
+            self, operation="", checks=checks, commands=commands, detail=_("Controllo completato")
+        )
 
     def reported(self, status: ReceiverStatus) -> "ViewModel":
         """Use backend evidence for streaming, never optimistic local state."""
         text = {
-            "idle": _("Non connesso"),
-            "connecting": _("Connessione"),
+            "idle": _("Disconnected"),
+            "connecting": _("Connecting"),
             "streaming": _("Streaming"),
-            "error": _("Errore"),
+            "error": _("Error"),
         }
         detail = text[status.state]
         if status.receiver:
@@ -78,4 +78,6 @@ class ViewModel:
 
     def failed(self, message: str) -> "ViewModel":
         """Expose errors while re-enabling retry; no backend exception disappears silently."""
-        return replace(self, operation="", state="error", detail=f"Errore: {message}")
+        return replace(
+            self, operation="", state="error", detail=_("Error: {message}").format(message=message)
+        )

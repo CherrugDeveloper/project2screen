@@ -92,7 +92,9 @@ def test_manager_start_error_propagates():
 def test_malformed_manager_property_reports_parse_error_with_original_cause(payload, cause):
     runner = Mock()
     runner.run.side_effect = [Result(0, "StartStream"), Result(0, payload)]
-    with pytest.raises(RuntimeError, match="Errore di analisi della risposta Manager D-Bus") as caught:
+    with pytest.raises(
+        RuntimeError, match="Errore di analisi della risposta Manager D-Bus"
+    ) as caught:
         GnomeBackend(runner).discover()
     assert isinstance(caught.value.__cause__, cause)
 
@@ -103,6 +105,8 @@ def test_discovery_wraps_receiver_decode_errors_with_original_cause(monkeypatch,
     runner.run.return_value = Result(0, "StartStream")
     backend = GnomeBackend(runner)
     monkeypatch.setattr(backend, "_property", Mock(return_value=[display]))
-    with pytest.raises(RuntimeError, match="Errore di analisi della risposta Manager D-Bus") as caught:
+    with pytest.raises(
+        RuntimeError, match="Errore di analisi della risposta Manager D-Bus"
+    ) as caught:
         backend.discover()
     assert isinstance(caught.value.__cause__, cause)

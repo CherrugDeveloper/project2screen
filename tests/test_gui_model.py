@@ -3,7 +3,6 @@ import pytest
 from project2screen.cast import Receiver
 from project2screen.doctor import CheckResult
 from project2screen.gui.model import ViewModel
-from project2screen.status import ReceiverStatus
 
 
 def test_scan_begin_displays_scanning_state():
@@ -31,8 +30,6 @@ def test_diagnostics_result_retains_confirmation_plan():
     checks = (CheckResult("GND", "FAIL", ""),)
     commands = (("sudo", "dnf", "install", "gnome-network-displays"),)
     assert ViewModel(operation="doctor").diagnosed(checks, commands).commands == commands
-
-
 
 
 def test_failed_operation_releases_busy_state_for_retry():

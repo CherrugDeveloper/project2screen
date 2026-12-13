@@ -56,5 +56,3 @@ def test_gui_privileged_failure_reports_error_and_exit_code(monkeypatch):
         RuntimeError, match=r"codice di uscita 126.*pkexec[\s\S]*authorization denied"
     ):
         SystemRunner().run_privileged(["dnf", "install", "iw"])
-
-

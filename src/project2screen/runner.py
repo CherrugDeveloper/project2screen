@@ -89,5 +89,7 @@ def privileged_command(args: list[str]) -> list[str]:
     ):
         command = ["pkexec", "/usr/bin/firewall-cmd", *args[1:]]
     else:
-        raise ValueError(_("GUI only allows package installation and firewall port opening commands"))
+        raise ValueError(
+            _("GUI only allows package installation and firewall port opening commands")
+        )
     return command

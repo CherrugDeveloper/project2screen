@@ -3,14 +3,15 @@
 ## [Unreleased]
 
 ### Aggiunte
-- Screenshot GUI italiani in `docs/screenshots/gui-main-italian.png` e `docs/screenshots/gui-doctor-italian.png`
-- Supporto internazionalizzazione (i18n) completo per l'interfaccia utente in italiano
-- File di traduzione gettext (`locale/it/LC_MESSAGES/project2stream.mo`) per messaggi CLI, GUI, diagnostici, backend e documentazione
-- Aggiornamento del packaging RPM per includere correttamente i file di traduzione in `/usr/share/locale`
+- Completato supporto i18n completo in italiano: tradotte tutte le stringhe GUI, diagnostiche e CLI.
+- Corretto il sistema di localizzazione per caricare correttamente i file `.mo` con nome dominio `project2screen`.
+- Rimosso errore GDBus su diagnostica P2P wpa_supplicant, visualizzando messaggio tradotto all'utente.
+- Migliorata igiene repository con `.gitignore` aggiornato.
 
 ### Correzioni
-- Aggiornamento del percorso di ricerca dei file locale in `src/project2screen/__init__.py` per supportare installazione RPM con traduzioni in `/usr/share/locale`
-- Modifica del file spec RPM per includere la directory `%{_datadir}/locale/it/LC_MESSAGES/` nella sezione `%files`
+- Risolti bug di localizzazione causati da nomi file errati (`project2stream` -> `project2screen`).
+- Corretti errori di lint (E501, E402) su tutto il codebase.
+- Avvolte stringhe hardcoded nei moduli `gui`, `cli`, `doctor` in `_()` per corretta estrazione.
 
 ## [0.2.0] - 2026-11-05
 

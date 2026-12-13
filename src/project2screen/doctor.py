@@ -5,7 +5,6 @@ import re
 from dataclasses import dataclass
 
 from . import _
-
 from .runner import Result, Runner
 
 
@@ -51,14 +50,14 @@ def probe(
     """Keep command failures visible instead of treating empty output as capability."""
     result = runner.run(args)
     ok = result.returncode == 0 and predicate(result.stdout)
-    detail = (result.stdout or result.stderr).strip() or "Nessun output"
+    detail = (result.stdout or result.stderr).strip() or _("No output")
     if ok:
-        detail = "Controllo completato"
+        detail = _("Check completed")
     if "AccessDenied" in detail or "not authorized" in detail:
         return CheckResult(
             name,
             "WARN",
-            detail + _("; Accesso negato, impossibile determinare lo stato P2P"),
+            _("Accesso negato, impossibile determinare lo stato P2P"),
         )
     return CheckResult(name, "OK" if ok else failure, detail, "" if ok else fix)
 
@@ -68,14 +67,14 @@ def doctor(runner: Runner, session: str | None = None) -> list[CheckResult]:
     checks = [
         probe(
             runner,
-            _("Modalità P2P Wi-Fi"),
+            _("P2P Wi-Fi Mode"),
             ["iw", "list"],
             supports_p2p,
             "sudo dnf install iw",
         ),
         probe(
             runner,
-            _("Dispositivo NetworkManager P2P"),
+            _("NetworkManager P2P Device"),
             ["nmcli", "-t", "-f", "TYPE", "device"],
             has_p2p_device,
             "sudo dnf install NetworkManager-wifi wpa_supplicant",
@@ -115,9 +114,9 @@ def doctor(runner: Runner, session: str | None = None) -> list[CheckResult]:
     kind = os.environ.get("XDG_SESSION_TYPE", "") if session is None else session
     checks.append(
         CheckResult(
-            _("Sessione"),
+            _("Session"),
             "OK" if kind == "wayland" else "WARN",
-            kind or _("XDG_SESSION_TYPE non impostata; esegui in una sessione desktop"),
+            kind or _("XDG_SESSION_TYPE not set; run in a desktop session"),
         )
     )
     checks.append(
@@ -148,13 +147,13 @@ def media_checks(runner: Runner) -> list[CheckResult]:
         CheckResult(
             _("GNOME Network Displays"),
             "OK" if rpm or flatpak else "FAIL",
-            "rpm" if rpm else "Flatpak" if flatpak else "Non installato",
+            _("rpm") if rpm else _("Flatpak") if flatpak else _("Not installed"),
             "" if rpm or flatpak else "sudo dnf install gnome-network-displays",
         )
     ]
     for label, elements, packages in [
         (
-            _("Codec H264 encoder"),
+            _("ffmpeg H264 encoder"),
             ["x264enc", "openh264enc", "vah264enc", "vaapih264enc"],
             "gstreamer1-plugin-openh264",
         ),
@@ -166,7 +165,8 @@ def media_checks(runner: Runner) -> list[CheckResult]:
             CheckResult(
                 label,
                 "OK" if found else "WARN" if flatpak else "FAIL",
-                ", ".join(found) or _("Componenti mancanti su host; codec sandbox Flatpak da verificare tramite UI"),
+                ", ".join(found)
+                or _("Missing host components; verify Flatpak codec sandbox via UI"),
                 "" if found else f"sudo dnf install {packages}",
             )
         )
@@ -184,7 +184,9 @@ def firewall_checks(runner: Runner) -> list[CheckResult]:
             ok = result.returncode == 0 and port_allowed(result.stdout, port)
             checks.append(
                 CheckResult(
-                    f"Firewall {'permanente' if permanent else 'runtime'} {port}",
+                    _("Firewall {type} {port}").format(
+                        type=_("permanent") if permanent else _("runtime"), port=port
+                    ),
                     "OK" if ok else "WARN",
                     result.stdout.strip() or result.stderr.strip(),
                     "" if ok else "sudo " + " ".join([*args, f"--add-port={port}"]),
@@ -193,9 +195,9 @@ def firewall_checks(runner: Runner) -> list[CheckResult]:
     # wfd-client.c queries wfd_client_rtp_ports; sink-selected UDP ports are not fixed.
     checks.append(
         CheckResult(
-            _("Porta UDP RTP"),
+            _("RTP UDP Port"),
             "WARN",
-            _("Le porte RTP/RTCP UDP vengono negate dal ricevitore; non ci sono porte fisse da aprire."),
+            _("RTP/RTCP UDP ports are blocked by the receiver; there are no fixed ports to open."),
         )
     )
     return checks

@@ -75,9 +75,12 @@ msgstr "Configurazione fallita (codice di uscita {code}): {command}"
 msgid "GUI only allows package installation and firewall port opening commands"
 msgstr "GUI permette solo comandi di installazione pacchetti e apertura porta firewall"
 
+msgid "Fix reference"
+msgstr "Riferimento correzione"
+
 # Cast strings
-msgid "Erreur di analisi della risposta Manager D-Bus: {error}"
-msgstr "Errore di analisi della risposta Manager D-Bus: {error}"
+msgid "D-Bus Manager response analysis error: {error}"
+msgstr "Errore analisi risposta Manager D-Bus: {error}"
 
 msgid "GNOME Network Displays UI (in window scan and select)"
 msgstr "GNOME Network Displays UI (nella finestra scansione e seleziona)"
@@ -92,10 +95,10 @@ msgid "Unknown receiver state returned by Manager"
 msgstr "Stato ricevitore sconosciuto restituito dal Manager"
 
 # Doctor strings
-msgid "Modalità P2P Wi-Fi"
+msgid "P2P Wi-Fi Mode"
 msgstr "Modalità P2P Wi-Fi"
 
-msgid "Dispositivo NetworkManager P2P"
+msgid "NetworkManager P2P Device"
 msgstr "Dispositivo NetworkManager P2P"
 
 msgid "NetworkManager"
@@ -104,13 +107,13 @@ msgstr "NetworkManager"
 msgid "wpa_supplicant P2P"
 msgstr "wpa_supplicant P2P"
 
-msgid "Accesso negato, impossibile determinare lo stato P2P"
+msgid "Access denied, cannot determine P2P status"
 msgstr "Accesso negato, impossibile determinare lo stato P2P"
 
-msgid "Sessione"
+msgid "Session"
 msgstr "Sessione"
 
-msgid "XDG_SESSION_TYPE non impostata; esegui in una sessione desktop"
+msgid "XDG_SESSION_TYPE not set; run in a desktop session"
 msgstr "XDG_SESSION_TYPE non impostata; esegui in una sessione desktop"
 
 msgid "Portal ScreenCast"
@@ -128,29 +131,32 @@ msgstr "MPEG-TS mux"
 msgid "PipeWire source"
 msgstr "PipeWire source"
 
-msgid "Componenti mancanti su host; codec sandbox Flatpak da verificare tramite UI"
+msgid "Missing host components; verify Flatpak codec sandbox via UI"
 msgstr "Componenti mancanti su host; codec sandbox Flatpak da verificare tramite UI"
 
-msgid "Firewall permanente {port}"
-msgstr "Firewall permanente {port}"
+msgid "Firewall {type} {port}"
+msgstr "Firewall {type} {port}"
 
-msgid "Firewall runtime {port}"
-msgstr "Firewall runtime {port}"
+msgid "permanent"
+msgstr "permanente"
 
-msgid "Porta UDP RTP"
+msgid "runtime"
+msgstr "runtime"
+
+msgid "RTP UDP Port"
 msgstr "Porta UDP RTP"
 
-msgid "Le porte RTP/RTCP UDP vengono negate dal ricevitore; non ci sono porte fisse da aprire."
+msgid "RTP/RTCP UDP ports are blocked by the receiver; there are no fixed ports to open."
 msgstr "Le porte RTP/RTCP UDP vengono negate dal ricevitore; non ci sono porte fisse da aprire."
 
-msgid "Nessun output"
+msgid "No output"
 msgstr "Nessun output"
 
-msgid "Controllo completato"
+msgid "Check completed"
 msgstr "Controllo completato"
 
 # Model strings
-msgid "Not connected"
+msgid "Disconnected"
 msgstr "Non connesso"
 
 msgid "Scanning…"
@@ -168,7 +174,7 @@ msgstr "Controllo in corso…"
 msgid "Waiting for authorization and fix completion…"
 msgstr "Attesa autorizzazione e completamento correzione…"
 
-msgid "Legacy or Manager unavailable, please open GND operation"
+msgid "Legacy or Manager unavailable, opening GND operation"
 msgstr "Legacy o Manager non disponibile, aprire operazione GND"
 
 msgid "Please select a receiver"
@@ -180,9 +186,6 @@ msgstr "Ricevitore non trovato, ripeti la scansione"
 msgid "Operation still in progress"
 msgstr "Operazione ancora in corso"
 
-msgid "Check completed"
-msgstr "Controllo completato"
-
 msgid "Connecting"
 msgstr "Connessione"
 
@@ -192,5 +195,72 @@ msgstr "Streaming"
 msgid "Error"
 msgstr "Errore"
 
-msgid "No receivers found, please enable TV display mode and rescan"
+msgid "No receivers found, enable TV display mode and rescan"
 msgstr "Nessun ricevitore trovato, abilitare la modalità display della TV e ripetere la scansione"
+
+# GUI strings (NEW)
+msgid "Project2Screen · Wireless Display"
+msgstr "Project2Screen · Display wireless"
+
+msgid "Select receiver"
+msgstr "Seleziona ricevitore"
+
+msgid "TV must have Miracast or Chromecast receiver mode enabled."
+msgstr "Il TV deve avere abilitata la modalità ricevitore Miracast o Chromecast."
+
+msgid "No receivers found"
+msgstr "Nessun ricevitore trovato"
+
+msgid "Rescan"
+msgstr "Riascrivi"
+
+msgid "Connect"
+msgstr "Connessione"
+
+msgid "Disconnect"
+msgstr "Disconnessione"
+
+msgid "Open GNOME Network Displays"
+msgstr "Apri GNOME Network Displays"
+
+msgid "Wireless Display"
+msgstr "Display wireless"
+
+msgid "Environment Check"
+msgstr "Controllo ambiente"
+
+msgid "Press check to get environment information."
+msgstr "Premi controlla per ottenere informazioni sull'ambiente."
+
+msgid "Re-check"
+msgstr "Ricalcola"
+
+msgid "One-click Fix"
+msgstr "Correzione in un click"
+
+msgid "Connection request sent, waiting for receiver and sharing authorization…"
+msgstr "Richiesta di connessione inviata, attesa autorizzazione ricevitore e condivisione…"
+
+msgid "Stop request sent, waiting for status confirmation…"
+msgstr "Richiesta di arresto inviata, attesa conferma stato…"
+
+msgid "Scan and stop casting in GNOME Network Displays"
+msgstr "Scansiona e arresta la trasmissione in GNOME Network Displays"
+
+msgid "Confirm environment fix?"
+msgstr "Conferma correzione ambiente?"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Apply fix"
+msgstr "Applica correzione"
+
+msgid "Fix completed, please re-check"
+msgstr "Correzione completata, per favore ricalcola"
+
+msgid "Please install python3-gobject gtk4 libadwaita"
+msgstr "Per favore installa python3-gobject gtk4 libadwaita"
+
+msgid "Error: {message}"
+msgstr "Errore: {message}"

@@ -29,7 +29,7 @@ def execute(commands: list[list[str]], runner: Runner) -> None:
         code = runner.run_interactive(command)
         if code:
             raise RuntimeError(
-                _("Configurazione fallita (codice di uscita {code}): {command}").format(
+                _("Setup failed (exit code {code}): {command}").format(
                     code=code, command=shlex.join(command)
                 )
             )

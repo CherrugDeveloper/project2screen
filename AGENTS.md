@@ -17,7 +17,7 @@ This file provides guidance to agents when working with code in this repository.
 ## i18n Pattern
 - `_` is bound to `project2screen._` at module import
 - All translatable strings use `_()` function call
-- Translations require 58 Italian messages in `locale/it/LC_MESSAGES/project2stream.mo`
+- Translations require Italian messages in `locale/it/LC_MESSAGES/project2screen.mo`
 
 ## Critical Patterns
 - Tests use injected backends/runners (no host privilege escalation)
