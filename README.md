@@ -49,20 +49,22 @@ Nella directory del progetto esegui i seguenti comandi:
 
    Premi su ricerca, seleziona il televisore e connettiti; accetta la condivisione dello schermo e l'autorizzazione del televisore.
 
-5. Abilita l'estensione:
+5. **Installazione dell'estensione Shell**:
+   Per istruzioni dettagliate, troubleshooting e installazione manuale, vedi `extension/README.md`.
+   Per un'installazione rapida dalla directory `extension/`:
 
    ```bash
+   cd extension
+   make install
    gnome-extensions enable project2screen@CherrugDeveloper.github.io
    ```
 
-   Poi **esci e riloggi**. Nella schermata rapida (il menu con Wi-Fi/Bluetooth) apparirà il pulsante "Schermo proiettore"; quando in proiezione apparirà l'icona dello schermo nella barra delle applicazioni.
+   Poi **esci e riloggi**. Nella schermata rapida (il menu con Wi-Fi/Bluetooth) apparirà il pulsante "Schermo proiettore". Se non trovi il pulsante, verifica con:
 
-Se non trovi il pulsante, esegui i seguenti comandi per controllare:
-
-```bash
-gnome-extensions info project2screen@CherrugDeveloper.github.io
-journalctl --user -b | grep -i project2screen
-```
+   ```bash
+   gnome-extensions info project2screen@CherrugDeveloper.github.io
+   journalctl --user -b | grep -i project2screen
+   ```
 
 Per rimuovere:
 
