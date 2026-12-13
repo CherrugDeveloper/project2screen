@@ -80,7 +80,7 @@ msgstr "Riferimento correzione"
 
 # Cast strings
 msgid "D-Bus Manager response analysis error: {error}"
-msgstr "Errore analisi risposta Manager D-Bus: {error}"
+msgstr "Errore di analisi della risposta Manager D-Bus: {error}"
 
 msgid "GNOME Network Displays UI (in window scan and select)"
 msgstr "GNOME Network Displays UI (nella finestra scansione e seleziona)"
