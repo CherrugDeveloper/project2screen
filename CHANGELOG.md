@@ -1,6 +1,7 @@
 # Registrazione modifiche
 
 ## [Unreleased]
+- Correzioni minori all'estensione GNOME Shell.
 
 ## [0.3.1] - 2026-12-13
 
