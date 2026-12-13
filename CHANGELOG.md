@@ -1,6 +1,6 @@
 # Registrazione modifiche
 
-## [Unreleased]
+## [0.3.0] - 2026-12-13
 
 ### Aggiunte
 - Completato supporto i18n completo in italiano: tradotte tutte le stringhe GUI, diagnostiche e CLI.

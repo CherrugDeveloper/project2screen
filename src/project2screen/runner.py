@@ -62,15 +62,11 @@ class SystemRunner:
     def run_privileged(self, args: list[str]) -> int:
         """Authorize without a shell; capture errors with no download deadline."""
         command = privileged_command(args)
-        _logger.debug(
-            "run_privileged: executing command: %s", shlex.join(command)
-        )
+        _logger.debug("run_privileged: executing command: %s", shlex.join(command))
         try:
             result = subprocess.run(command, capture_output=True, text=True)
         except OSError as error:
-            _logger.error(
-                "run_privileged: OSError executing command: %s", error
-            )
+            _logger.error("run_privileged: OSError executing command: %s", error)
             raise RuntimeError(
                 _("Cannot execute command {args}: {error}").format(
                     args=shlex.join(command), error=error
@@ -91,9 +87,7 @@ class SystemRunner:
                     output=output,
                 )
             )
-        _logger.debug(
-            "run_privileged: command succeeded, returncode=%s", result.returncode
-        )
+        _logger.debug("run_privileged: command succeeded, returncode=%s", result.returncode)
         return result.returncode
 
 
