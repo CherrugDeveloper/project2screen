@@ -1,5 +1,13 @@
 # Registrazione modifiche
 
+## [Unreleased]
+
+## [0.3.1] - 2026-12-13
+
+### Correzioni
+- Risolto errore di segmentazione in `gnome-extensions pack` utilizzando `zip` manuale come workaround.
+- Rinominato `extension.js` in `Extension.js` per conformità alle specifiche di GNOME Shell.
+
 ## [0.3.0] - 2026-12-13
 
 ### Aggiunte

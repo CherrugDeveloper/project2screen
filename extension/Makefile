@@ -1,16 +1,23 @@
 UUID := project2screen@CherrugDeveloper.github.io
 
-.PHONY: pack lint install clean
+.PHONY: pack lint install enable disable clean
 
-# 打包輸出到 build/（不進 git）。
+# Pack output to build/ (not in git)
 pack:
-	gnome-extensions pack --force --out-dir=build $(UUID)
+	mkdir -p build
+	cd $(UUID) && zip -r ../build/$(UUID).shell-extension.zip .
 
 lint:
 	npm run lint
 
 install: pack
 	gnome-extensions install --force build/$(UUID).shell-extension.zip
+
+enable:
+	gnome-extensions enable $(UUID)
+
+disable:
+	gnome-extensions disable $(UUID)
 
 clean:
 	rm -rf build
