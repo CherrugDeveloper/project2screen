@@ -18,16 +18,16 @@ msgstr ""
 
 # CLI strings
 msgid "Fedora wireless display diagnostics and launcher"
-msgstr "Diagnostica e lanciatore per display wireless su Fedora"
+msgstr "Diagnostica e avvio display wireless per Fedora"
 
 msgid "Plan package and firewall changes"
-msgstr "Pianifica le modifiche a pacchetti e firewall"
+msgstr "Pianifica modifiche a pacchetti e firewall"
 
 msgid "Show what would be done without executing"
-msgstr "Mostra le azioni senza eseguirle"
+msgstr "Mostra le operazioni senza eseguirle"
 
 msgid "Execute without prompting"
-msgstr "Esegui senza chiedere conferma"
+msgstr "Esegui senza conferma"
 
 msgid "Cast to a discovered receiver"
 msgstr "Trasmetti a un ricevitore rilevato"
@@ -36,10 +36,10 @@ msgid "Stop the current cast"
 msgstr "Interrompi la trasmissione corrente"
 
 msgid "Stop request sent. Older UI version requires manual stop in GNOME Network Displays"
-msgstr "Richiesta di interruzione inviata. Le versioni precedenti dell'interfaccia richiedono l'interruzione manuale in GNOME Network Displays"
+msgstr "Richiesta di arresto inviata. Versioni precedenti dell'interfaccia richiedono l'arresto manuale in GNOME Network Displays"
 
 msgid "No receivers found; please check TV display mode and try again"
-msgstr "Nessun ricevitore trovato; controlla la modalità display della TV e riprova"
+msgstr "Nessun ricevitore trovato; verifica la modalità schermo TV e riprova"
 
 msgid "Select receiver number: "
 msgstr "Seleziona il numero del ricevitore: "
@@ -48,19 +48,19 @@ msgid "Please enter a valid receiver number"
 msgstr "Inserisci un numero di ricevitore valido"
 
 msgid "Receiver number out of range"
-msgstr "Numero del ricevitore fuori intervallo"
+msgstr "Numero del ricevitore non valido"
 
 msgid "This version does not have a Manager control interface available; opening UI, please scan, select, and stop in the window."
-msgstr "Questa versione non dispone di un'interfaccia di controllo Manager; apertura interfaccia in corso, per favore scansiona, seleziona e interrompi nella finestra."
+msgstr "Questa versione non ha un'interfaccia di controllo Manager disponibile: apre l'interfaccia grafica, scansiona, seleziona e arresta nella finestra."
 
 msgid "Start request sent. Verify successful streaming on receiver and display."
 msgstr "Richiesta di avvio inviata. Verifica che lo streaming sia attivo sul ricevitore e sul display."
 
 msgid "No changes to apply automatically"
-msgstr "Nessuna modifica da applicare automaticamente"
+msgstr "Nessuna modifica da applicare"
 
 msgid "Execute the above setup? [y/N] "
-msgstr "Eseguire la configurazione sopra indicata? [s/N] "
+msgstr "Eseguire questa configurazione? [s/N] "
 
 # Runner strings
 msgid "Cannot execute command {args}: {error}"
@@ -73,17 +73,17 @@ msgid "Setup failed (exit code {code}): {command}"
 msgstr "Configurazione fallita (codice di uscita {code}): {command}"
 
 msgid "GUI only allows package installation and firewall port opening commands"
-msgstr "La GUI permette solo l'installazione di pacchetti e l'apertura delle porte del firewall"
+msgstr "La GUI permette solo comandi di installazione pacchetti e apertura porte firewall"
 
 msgid "Fix reference"
-msgstr "Riferimento correzione"
+msgstr "Correggi riferimento"
 
 # Cast strings
 msgid "D-Bus Manager response analysis error: {error}"
-msgstr "Errore di analisi della risposta del Manager D-Bus: {error}"
+msgstr "Errore analisi risposta Manager D-Bus: {error}"
 
 msgid "GNOME Network Displays UI (in window scan and select)"
-msgstr "Interfaccia GNOME Network Displays (scansione e selezione nella finestra)"
+msgstr "Interfaccia GNOME Network Displays (scansione e selezione in una finestra)"
 
 msgid "GNOME Network Displays not installed; run 'p2s setup --dry-run' first"
 msgstr "GNOME Network Displays non installato; esegui prima 'p2s setup --dry-run'"
@@ -92,14 +92,14 @@ msgid "Cannot launch projection UI"
 msgstr "Impossibile avviare l'interfaccia di proiezione"
 
 msgid "Unknown receiver state returned by Manager"
-msgstr "Stato del ricevitore sconosciuto restituito dal Manager"
+msgstr "Stato ricevitore sconosciuto restituito dal Manager"
 
 # Doctor strings
 msgid "P2P Wi-Fi Mode"
 msgstr "Modalità Wi-Fi P2P"
 
 msgid "NetworkManager P2P Device"
-msgstr "Dispositivo P2P NetworkManager"
+msgstr "Dispositivo NetworkManager P2P"
 
 msgid "NetworkManager"
 msgstr "NetworkManager"
@@ -108,7 +108,7 @@ msgid "wpa_supplicant P2P"
 msgstr "wpa_supplicant P2P"
 
 msgid "Access denied, cannot determine P2P status"
-msgstr "Accesso negato, impossibile determinare lo stato P2P"
+msgstr "Accesso negato: impossibile determinare lo stato P2P"
 
 msgid "Session"
 msgstr "Sessione"
@@ -123,16 +123,16 @@ msgid "GNOME Network Displays"
 msgstr "GNOME Network Displays"
 
 msgid "ffmpeg H264 encoder"
-msgstr "Codificatore H264 ffmpeg"
+msgstr "encoder H264 di ffmpeg"
 
 msgid "MPEG-TS mux"
-msgstr "Mux MPEG-TS"
+msgstr "mux MPEG-TS"
 
 msgid "PipeWire source"
-msgstr "Sorgente PipeWire"
+msgstr "Fonte PipeWire"
 
 msgid "Missing host components; verify Flatpak codec sandbox via UI"
-msgstr "Componenti host mancanti; verifica la sandbox dei codec Flatpak tramite l'interfaccia"
+msgstr "Componenti mancanti sull'host: verifica la sandbox codec Flatpak tramite l'interfaccia"
 
 msgid "Firewall {type} {port}"
 msgstr "Firewall {type} {port}"
@@ -147,7 +147,7 @@ msgid "RTP UDP Port"
 msgstr "Porta UDP RTP"
 
 msgid "RTP/RTCP UDP ports are blocked by the receiver; there are no fixed ports to open."
-msgstr "Le porte UDP RTP/RTCP sono bloccate dal ricevitore; non ci sono porte fisse da aprire."
+msgstr "Le porte UDP RTP/RTCP sono bloccate dal ricevitore: non ci sono porte fisse da aprire."
 
 msgid "No output"
 msgstr "Nessun output"
@@ -157,46 +157,46 @@ msgstr "Controllo completato"
 
 # Model strings
 msgid "Disconnected"
-msgstr "Disconnesso"
+msgstr "Sconnesso"
 
 msgid "Scanning…"
-msgstr "Scansione in corso…"
+msgstr "Scansione…"
 
 msgid "Connecting…"
-msgstr "Connessione in corso…"
+msgstr "Connessione…"
 
 msgid "Disconnecting…"
-msgstr "Disconnessione in corso…"
+msgstr "Disconnessione…"
 
 msgid "Checking…"
-msgstr "Controllo in corso…"
+msgstr "Controllo…"
 
 msgid "Waiting for authorization and fix completion…"
 msgstr "In attesa dell'autorizzazione e del completamento della correzione…"
 
 msgid "Legacy/Manager interface unavailable, please launch GNOME Network Displays manually"
-msgstr "Interfaccia Legacy/Manager non disponibile, avvia GNOME Network Displays manualmente"
+msgstr "L'interfaccia Legacy/Manager non è disponibile: avvia manualmente GNOME Network Displays"
 
 msgid "Please select a receiver"
-msgstr "Per favore, seleziona un ricevitore"
+msgstr "Seleziona un ricevitore"
 
 msgid "Receiver not found, please rescan"
-msgstr "Ricevitore non trovato, ripeti la scansione"
+msgstr "Ricevitore non trovato: ripeti la scansione"
 
 msgid "Operation still in progress"
-msgstr "Operazione ancora in corso"
+msgstr "Operazione in corso"
 
 msgid "Connecting"
-msgstr "Connessione"
+msgstr "Connessione in corso"
 
 msgid "Streaming"
-msgstr "Streaming"
+msgstr "Streaming in corso"
 
 msgid "Error"
 msgstr "Errore"
 
 msgid "No receivers found, enable TV display mode and rescan"
-msgstr "Nessun ricevitore trovato, abilita la modalità display della TV e ripeti la scansione"
+msgstr "Nessun ricevitore trovato: abilita la modalità schermo TV e ripeti la scansione"
 
 # GUI strings
 msgid "Project2Screen · Wireless Display"
@@ -206,7 +206,7 @@ msgid "Select receiver"
 msgstr "Seleziona ricevitore"
 
 msgid "TV must have Miracast or Chromecast receiver mode enabled."
-msgstr "La TV deve avere la modalità ricevitore Miracast o Chromecast abilitata."
+msgstr "La TV deve avere abilitata la modalità ricevitore Miracast o Chromecast."
 
 msgid "No receivers found"
 msgstr "Nessun ricevitore trovato"
@@ -230,22 +230,22 @@ msgid "Environment Check"
 msgstr "Controllo ambiente"
 
 msgid "Press check to get environment information."
-msgstr "Premi verifica per ottenere informazioni sull'ambiente."
+msgstr "Clicca su controlla per visualizzare le informazioni sull'ambiente."
 
 msgid "Re-check"
-msgstr "Riverifica"
+msgstr "Verifica di nuovo"
 
 msgid "One-click Fix"
-msgstr "Correzione con un clic"
+msgstr "Correzione rapida"
 
 msgid "Connection request sent, waiting for receiver and sharing authorization…"
-msgstr "Richiesta di connessione inviata, in attesa dell'autorizzazione del ricevitore e della condivisione…"
+msgstr "Richiesta di connessione inviata: attendo l'autorizzazione del ricevitore e la condivisione…"
 
 msgid "Stop request sent, waiting for status confirmation…"
-msgstr "Richiesta di interruzione inviata, in attesa della conferma di stato…"
+msgstr "Richiesta di arresto inviata: attendo la conferma dello stato…"
 
 msgid "Scan and stop casting in GNOME Network Displays"
-msgstr "Scansiona e interrompi la trasmissione in GNOME Network Displays"
+msgstr "Scansiona e arresta la trasmissione in GNOME Network Displays"
 
 msgid "Confirm environment fix?"
 msgstr "Confermare la correzione dell'ambiente?"
@@ -257,10 +257,10 @@ msgid "Apply fix"
 msgstr "Applica correzione"
 
 msgid "Fix completed, please re-check"
-msgstr "Correzione completata, per favore riverifica"
+msgstr "Correzione completata: verifica di nuovo"
 
 msgid "Please install python3-gobject gtk4 libadwaita"
-msgstr "Per favore installa python3-gobject, gtk4, libadwaita"
+msgstr "Installa python3-gobject, gtk4 e libadwaita"
 
 msgid "Error: {message}"
 msgstr "Errore: {message}"
