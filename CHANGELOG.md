@@ -1,13 +1,24 @@
 # Registrazione modifiche
 
 ## [Unreleased]
-- Correzioni minori all'estensione GNOME Shell.
 
 ## [0.3.1] - 2026-12-13
 
+### Aggiunte
+- Aggiunte test complete per `OperationDetail.get_status()` e `OperationDetail.get_legacy_detail()` in `gui/model.py`
+- Aggiunte test per `ViewModel.reported()` in `gui/model.py`
+- Aggiunte test per fallback GTK in `gui/__init__.py`
+- Aggiunte test per metodi GUI in `gui/app.py` (es. `_fixed`, `_reported`, `_close`, `_page_changed`, `_diagnosed`)
+
 ### Correzioni
-- Risolto errore di segmentazione in `gnome-extensions pack` utilizzando `zip` manuale come workaround.
-- Rinominato `extension.js` in `Extension.js` per conformità alle specifiche di GNOME Shell.
+- Risolto errore 'NoneType' object is not callable quando l'utente annulla il dialogo di conferma correzione ambiente nella GUI
+- Rinominato `extension.js` in `Extension.js` per conformità alle specifiche di GNOME Shell
+- Risolto errore di segmentazione in `gnome-extensions pack` utilizzando `zip` manuale come workaround
+
+### Miglioramenti
+- Aggiornato sistema di localizzazione per caricare correttamente i file `.mo` con nome dominio `project2screen`
+- Avvolte stringhe hardcoded nei moduli `gui`, `cli`, `doctor` in `_()` per corretta estrazione
+- Migliorata igiene repository con `.gitignore` aggiornato.
 
 ## [0.3.0] - 2026-12-13
 
