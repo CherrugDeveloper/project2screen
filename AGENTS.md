@@ -23,3 +23,9 @@ This file provides guidance to agents when working with code in this repository.
 - Tests use injected backends/runners (no host privilege escalation)
 - GUI operations run in background threads via `idle_add`
 - RPM packaging requires `%{_datadir}/locale/it/LC_MESSAGES/` in `%files` section
+
+## Non-Obvious Details
+- **Extension UUID**: After fork, use `project2screen@CherrugDeveloper.github.io`
+- **Extension install**: Must use `cd extension && make install` - single command `gnome-extensions pack` won't work correctly
+- **Desktop file location**: `data/io.github.CherrugDeveloper.Project2Screen.desktop` must be copied to `~/.local/share/applications/` manually
+- **Icon path**: After renaming fork, SVG icon must also be renamed to match `io.github.CherrugDeveloper.Project2Screen.svg`
