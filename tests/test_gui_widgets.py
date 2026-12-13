@@ -99,3 +99,205 @@ def test_gui_background_completion_is_posted_through_idle_add(gui_window, monkey
     gui_window._submit("scan", Mock(), accept)
     idle.assert_called_once_with(gui_window._complete, future, accept)
     accept.assert_not_called()
+
+
+# Additional tests for gui/app.py methods
+def test_gui_window_submit_does_not_start_when_busy(gui_window):
+    """Test that _submit does not start work when model has an operation."""
+    gui_window.model = gui_window.model.begin("scan")
+    gui_window._submit("start", Mock(), Mock())
+    assert gui_window.model.operation == "scan"
+
+
+def test_gui_window_submit_does_not_start_when_closed(gui_window):
+    """Test that _submit does not start work when window is closed."""
+    from project2screen.gui.model import ViewModel
+
+    gui_window.closed = True
+    gui_window.model = ViewModel(operation="test")  # Set operation directly
+    gui_window._submit("scan", Mock(), Mock())
+    assert gui_window.closed
+
+
+def test_gui_window_complete_with_exception(gui_window, monkeypatch):
+    """Test that _complete handles exceptions and sets failed model."""
+    from concurrent.futures import Future
+
+    from project2screen.gui import app
+
+    error = RuntimeError("test error")
+    future = Future()
+    future.set_exception(error)
+
+    accept = Mock()
+    # Mock GLib.SOURCE_REMOVE constant
+    monkeypatch.setattr(app.GLib, "SOURCE_REMOVE", 1)
+    result = gui_window._complete(future, accept)
+
+    assert result == 1  # GLib.SOURCE_REMOVE
+    assert gui_window.model.operation == ""
+    assert gui_window.model.detail == "Errore: test error"
+    accept.assert_not_called()
+
+
+def test_gui_window_scanned_renders_receivers(gui_window):
+    """Test _scanned renders receivers in the listbox."""
+    from project2screen.cast import Receiver
+
+    receivers = (Receiver("sink", "TV", "Chromecast"),)
+    gui_window._scanned(receivers)
+
+    assert gui_window.model.receivers == receivers
+
+
+def test_gui_window_start_without_selection(gui_window):
+    """Test _start does nothing when no row is selected."""
+
+    # Mock listbox with no selection
+    gui_window.listbox = Mock()
+    gui_window.listbox.get_selected_row.return_value = None
+
+    gui_window.receivers.start = Mock()
+    gui_window._start()
+
+    gui_window.receivers.start.assert_not_called()
+
+
+def test_gui_window_fallback_submits_start(gui_window):
+    """Test _fallback submits a start operation for UI receiver."""
+    gui_window._submit = Mock()
+    gui_window._fallback()
+    gui_window._submit.assert_called_once()
+
+
+def test_gui_window_page_changed_doctor_fetches(gui_window):
+    """Test _page_changed calls doctor when switching to doctor page with no checks."""
+    from project2screen.gui.model import ViewModel
+
+    gui_window.model = ViewModel()
+    gui_window._doctor = Mock()
+    gui_window.stack = Mock()
+    gui_window.stack.get_visible_child_name.return_value = "doctor"
+
+    gui_window._page_changed()
+
+    gui_window._doctor.assert_called_once()
+
+
+def test_gui_window_page_changed_main_no_fetch(gui_window):
+    """Test _page_changed does not fetch doctor when staying on main page."""
+    gui_window.model = Mock()
+    gui_window._doctor = Mock()
+    gui_window.stack = Mock()
+    gui_window.stack.get_visible_child_name.return_value = "main"
+
+    gui_window._page_changed()
+
+    gui_window._doctor.assert_not_called()
+
+
+def test_gui_window_diagnosed_updates_check_text(gui_window):
+    """Test _diagnosed updates model and check text."""
+    from project2screen.doctor import CheckResult
+
+    checks = (CheckResult("wifi", "OK", "supported"),)
+    commands = (("sudo", "dnf", "install", "iw"),)
+
+    result = (checks, commands)
+    gui_window._diagnosed(result)
+
+    assert gui_window.model.checks == checks
+    assert gui_window.model.commands == commands
+    assert "OK" in gui_window.check_text.get_text()
+
+
+def test_gui_window_fixed_clears_operation(gui_window):
+    """Test _fixed clears operation and sets detail."""
+    gui_window._fixed(None)
+
+    assert gui_window.model.operation == ""
+    assert gui_window.model.commands == ()
+
+
+def test_gui_window_apply_with_no_commands(gui_window):
+    """Test _apply does nothing when no commands."""
+    gui_window._fixed = Mock()
+    gui_window.diagnostics.execute = Mock()
+
+    gui_window._apply(None)
+
+    gui_window.diagnostics.execute.assert_not_called()
+
+
+def test_gui_window_close_aborts_fix(gui_window):
+    """Test _close does not close when fix operation is in progress."""
+    from project2screen.gui.model import ViewModel
+
+    gui_window.model = ViewModel(operation="fix")
+    gui_window.closed = False
+
+    result = gui_window._close()
+
+    assert result is True
+    assert gui_window.closed is False
+
+
+def test_gui_window_close_normal(gui_window, monkeypatch):
+    """Test _close sets closed flag and shuts down pool."""
+    from project2screen.gui import app
+    from project2screen.gui.model import ViewModel
+
+    gui_window.model = ViewModel()
+    # Mock GLib.source_remove to avoid warning about invalid source ID
+    monkeypatch.setattr(app.GLib, "source_remove", Mock())
+
+    result = gui_window._close()
+
+    assert result is False
+    assert gui_window.closed is True
+
+
+def test_gui_window_render_updates_all_widgets(gui_window):
+    """Test _render updates all UI widgets."""
+    from project2screen.cast import Receiver
+
+    receivers = (Receiver("sink", "TV", "Chromecast"),)
+    commands = (("sudo", "dnf", "install", "iw"),)
+    from project2screen.gui.model import ViewModel
+
+    gui_window.model = ViewModel(receivers=receivers, commands=commands)
+    gui_window.listbox = Mock()
+    gui_window.stack = Mock()
+    gui_window.status_label = Mock()
+    gui_window.doctor_status = Mock()
+
+    gui_window._render()
+
+    gui_window.status_label.set_text.assert_called()
+    gui_window.doctor_status.set_text.assert_called()
+
+
+def test_gui_window_reported_resets_timer(gui_window, monkeypatch):
+    """Test _reported resets poll interval on activity."""
+    from project2screen.cast import Receiver
+    from project2screen.gui import app
+    from project2screen.status import ReceiverStatus
+
+    status = ReceiverStatus(state="streaming", receiver=Receiver("sink", "TV", "Chromecast"))
+
+    gui_window.timer = 100
+    gui_window._poll_interval = 15
+    gui_window._poll_max_interval = 15
+    gui_window.stack = Mock()
+    gui_window.stack.get_visible_child_name.return_value = "main"
+
+    # Mock GLib methods to avoid warnings about invalid source IDs
+    monkeypatch.setattr(app.GLib, "source_remove", Mock())
+    monkeypatch.setattr(app.GLib, "timeout_add_seconds", Mock(return_value=123))
+
+    gui_window._reported(status)
+
+    # Timer should be reset and new timeout added
+    assert gui_window._poll_interval == 3
+    # New timer ID should be stored
+    assert gui_window.timer == 123

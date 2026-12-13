@@ -128,3 +128,11 @@ def test_manager_unknown_state_is_reported_instead_of_assumed_idle():
     )
     with pytest.raises(RuntimeError, match="Stato ricevitore sconosciuto restituito dal Manager"):
         ReceiverService(GnomeBackend(runner)).status()
+
+
+def test_default_receivers():
+    from project2screen.service import default_receivers
+
+    runner = Mock()
+    service = default_receivers(runner)
+    assert isinstance(service, ReceiverService)

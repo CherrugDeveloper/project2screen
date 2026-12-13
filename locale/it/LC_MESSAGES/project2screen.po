@@ -177,6 +177,9 @@ msgstr "In attesa dell'autorizzazione e del completamento della correzione…"
 msgid "Legacy/Manager interface unavailable, please launch GNOME Network Displays manually"
 msgstr "L'interfaccia Legacy/Manager non è disponibile: avvia manualmente GNOME Network Displays"
 
+msgid "NetworkManager interface unavailable, open GNOME Network Displays"
+msgstr "Interfaccia NetworkManager non disponibile, apri GNOME Network Displays"
+
 msgid "Please select a receiver"
 msgstr "Seleziona un ricevitore"
 

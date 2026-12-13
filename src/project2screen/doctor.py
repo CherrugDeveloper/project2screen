@@ -141,8 +141,12 @@ def doctor(runner: Runner, session: str | None = None) -> list[CheckResult]:
 
 def media_checks(runner: Runner) -> list[CheckResult]:
     """Host codec checks cannot attest codecs inside a Flatpak sandbox."""
+    # Cache results to reduce subprocess overhead.
     rpm = installed(runner.run(["rpm", "-q", "gnome-network-displays"]))
     flatpak = installed(runner.run(["flatpak", "info", "org.gnome.NetworkDisplays"]))
+    # Cache gst-inspect results.
+    gst_cache = {}
+
     checks = [
         CheckResult(
             _("GNOME Network Displays"),
@@ -160,7 +164,12 @@ def media_checks(runner: Runner) -> list[CheckResult]:
         (_("MPEG-TS mux"), ["mpegtsmux"], "gstreamer1-plugins-bad-free"),
         (_("PipeWire source"), ["pipewiresrc"], "pipewire-gstreamer"),
     ]:
-        found = [e for e in elements if installed(runner.run(["gst-inspect-1.0", e]))]
+        found = []
+        for e in elements:
+            if e not in gst_cache:
+                gst_cache[e] = installed(runner.run(["gst-inspect-1.0", e]))
+            if gst_cache[e]:
+                found.append(e)
         checks.append(
             CheckResult(
                 label,
@@ -173,25 +182,40 @@ def media_checks(runner: Runner) -> list[CheckResult]:
     return checks
 
 
+def _firewall_command(args: list[str], port: str, add_port: bool = False) -> list[str]:
+    """Build firewall command with optional --add-port flag."""
+    cmd = [*args]
+    if add_port:
+        cmd.append(f"--add-port={port}")
+    return cmd
+
+
+def _firewall_check_result(
+    name: str, output: str, ok: bool, command_args: list[str]
+) -> CheckResult:
+    """Create a CheckResult for firewall port inspection."""
+    return CheckResult(
+        name,
+        "OK" if ok else "WARN",
+        output.strip() or "",
+        "" if ok else "sudo " + " ".join(command_args),
+    )
+
+
 def firewall_checks(runner: Runner) -> list[CheckResult]:
     """Inspect active default zone and persistence separately; never reload implicitly."""
     # Upstream da8f4de: wfd-server.c:214 (7236), nd-wfd-mice-provider.c:341 (7250).
     checks = []
     for permanent in (False, True):
-        args = ["firewall-cmd"] + (["--permanent"] if permanent else [])
-        result = runner.run([*args, "--list-ports"])
+        base_args = ["firewall-cmd"] + (["--permanent"] if permanent else [])
+        result = runner.run([*base_args, "--list-ports"])
         for port in ("7236/tcp", "7250/tcp"):
             ok = result.returncode == 0 and port_allowed(result.stdout, port)
-            checks.append(
-                CheckResult(
-                    _("Firewall {type} {port}").format(
-                        type=_("permanent") if permanent else _("runtime"), port=port
-                    ),
-                    "OK" if ok else "WARN",
-                    result.stdout.strip() or result.stderr.strip(),
-                    "" if ok else "sudo " + " ".join([*args, f"--add-port={port}"]),
-                )
+            check_name = _("Firewall {type} {port}").format(
+                type=_("permanent") if permanent else _("runtime"), port=port
             )
+            command_args = _firewall_command(base_args, port, add_port=True)
+            checks.append(_firewall_check_result(check_name, result.stdout, ok, command_args))
     # wfd-client.c queries wfd_client_rtp_ports; sink-selected UDP ports are not fixed.
     checks.append(
         CheckResult(

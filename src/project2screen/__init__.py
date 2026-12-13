@@ -18,9 +18,8 @@ _LOCALE_DIRS_TO_TRY = [
 _DOMAIN = "project2screen"
 
 
-def setup_translations(domain: str = _DOMAIN) -> gettext.NullTranslations:
-    """Configure gettext translations, returning the translation object."""
-    # Try each locale directory in order until one works
+def _find_localedir(domain: str) -> gettext.NullTranslations | None:
+    """Find and load translation for the first valid locale directory."""
     for localedir in _LOCALE_DIRS_TO_TRY:
         if os.path.isdir(localedir):
             try:
@@ -31,9 +30,12 @@ def setup_translations(domain: str = _DOMAIN) -> gettext.NullTranslations:
                 )
             except FileNotFoundError:
                 continue
+    return None
 
-    # Fallback to NullTranslations if no .mo file found
-    return gettext.NullTranslations()
+
+def setup_translations(domain: str = _DOMAIN) -> gettext.NullTranslations:
+    """Configure gettext translations, returning the translation object."""
+    return _find_localedir(domain) or gettext.NullTranslations()
 
 
 # Setup translations

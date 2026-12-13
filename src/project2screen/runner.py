@@ -59,6 +59,39 @@ class SystemRunner:
                 )
             ) from error
 
+    def _log_command_error(
+        self,
+        command: list[str],
+        returncode: int,
+        stdout: str,
+        stderr: str,
+    ) -> None:
+        """Log error details for failed privileged command."""
+        _logger.error(
+            "run_privileged: command failed with returncode=%s, stdout=%s, stderr=%s",
+            returncode,
+            stdout,
+            stderr,
+        )
+
+    def _build_setup_error(self, command: list[str], returncode: int, output: str) -> RuntimeError:
+        """Build a formatted RuntimeError for setup command failures."""
+        return RuntimeError(
+            _("Setup failed (exit code {code}): {args}\n{output}").format(
+                code=returncode,
+                args=shlex.join(command),
+                output=output,
+            )
+        )
+
+    def _raise_os_error(self, command: list[str], error: OSError) -> RuntimeError:
+        """Build a RuntimeError for OSError during command execution."""
+        return RuntimeError(
+            _("Cannot execute command {args}: {error}").format(
+                args=shlex.join(command), error=error
+            )
+        )
+
     def run_privileged(self, args: list[str]) -> int:
         """Authorize without a shell; capture errors with no download deadline."""
         command = privileged_command(args)
@@ -67,26 +100,11 @@ class SystemRunner:
             result = subprocess.run(command, capture_output=True, text=True)
         except OSError as error:
             _logger.error("run_privileged: OSError executing command: %s", error)
-            raise RuntimeError(
-                _("Cannot execute command {args}: {error}").format(
-                    args=shlex.join(command), error=error
-                )
-            ) from error
+            raise self._raise_os_error(command, error) from error
         if result.returncode:
             output = result.stderr or result.stdout
-            _logger.error(
-                "run_privileged: command failed with returncode=%s, stdout=%s, stderr=%s",
-                result.returncode,
-                result.stdout,
-                result.stderr,
-            )
-            raise RuntimeError(
-                _("Setup failed (exit code {code}): {args}\n{output}").format(
-                    code=result.returncode,
-                    args=shlex.join(command),
-                    output=output,
-                )
-            )
+            self._log_command_error(command, result.returncode, result.stdout, result.stderr)
+            raise self._build_setup_error(command, result.returncode, output)
         _logger.debug("run_privileged: command succeeded, returncode=%s", result.returncode)
         return result.returncode
 

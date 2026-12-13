@@ -4,6 +4,7 @@ import shlex
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from typing import Callable
 
 import gi
 
@@ -119,25 +120,29 @@ class Window(Adw.ApplicationWindow):
         return button
 
     def start(self):
-        """Begin asynchronous discovery after presentation; run polling only on the main page."""
+        """Begin async discovery after presentation; run polling only on the main page."""
         self._scan()
-        self.timer = GLib.timeout_add_seconds(3, self._poll)
+        # Initial poll interval of 3 seconds, with adaptive backoff up to 15 seconds.
+        self._poll_interval = 3
+        self._poll_max_interval = 15
+        self.timer = GLib.timeout_add_seconds(self._poll_interval, self._poll)
 
-    def _submit(self, operation, work, accept):
+    def _submit(self, operation: str, work: Callable, accept: Callable[[], None]) -> None:
+        """Submit async work and update model; ignore if already busy or closed."""
         if self.model.operation or self.closed:
             return
         self.model = self.model.begin(operation)
         self._render()
         future = self.pool.submit(work)
-        future.add_done_callback(lambda done: GLib.idle_add(self._complete, done, accept))
+        future.add_done_callback(lambda f: GLib.idle_add(self._complete, f, accept))
 
     def _complete(self, future, accept):
+        """Handle async result on main thread; update model or show error."""
         if self.closed:
             return GLib.SOURCE_REMOVE
         try:
             accept(future.result())
         except Exception as error:
-            # Retain traceback at the terminal UI boundary for unexpected failures.
             traceback.print_exc()
             self.model = self.model.failed(str(error))
         self._render()
@@ -202,6 +207,8 @@ class Window(Adw.ApplicationWindow):
     def _poll(self):
         if self.closed:
             return GLib.SOURCE_REMOVE
+        if not self.get_mapped() or not self.is_active():
+            return GLib.SOURCE_CONTINUE
         if (
             not self.model.operation
             and not self.model.legacy
@@ -211,6 +218,17 @@ class Window(Adw.ApplicationWindow):
         return GLib.SOURCE_CONTINUE
 
     def _reported(self, status):
+        # Adaptive polling: reset interval on activity, backoff when idle.
+        if status.state != "idle":
+            self._poll_interval = 3
+        else:
+            self._poll_interval = min(self._poll_interval + 3, self._poll_max_interval)
+
+        # Update the timer with the new interval.
+        if self.timer:
+            GLib.source_remove(self.timer)
+        self.timer = GLib.timeout_add_seconds(self._poll_interval, self._poll)
+
         self.model = self.model.reported(status)
 
     def _page_changed(self, *args):
@@ -218,14 +236,12 @@ class Window(Adw.ApplicationWindow):
             self._doctor()
 
     def _doctor(self, *args):
-        diagnostics = self.diagnostics
+        self._submit("doctor", self._fetch_diagnostics, self._diagnosed)
 
-        def check():
-            checks = tuple(diagnostics.check())
-            commands = tuple(tuple(command) for command in diagnostics.plan(list(checks)))
-            return checks, commands
-
-        self._submit("doctor", check, self._diagnosed)
+    def _fetch_diagnostics(self):
+        checks = tuple(self.diagnostics.check())
+        commands = tuple(tuple(command) for command in self.diagnostics.plan(list(checks)))
+        return checks, commands
 
     def _diagnosed(self, result):
         self.model = self.model.diagnosed(*result)
@@ -269,7 +285,7 @@ class Window(Adw.ApplicationWindow):
             self._fixed,
         )
 
-    def _fixed(self, _):
+    def _fixed(self, *args):
         self.model = replace(
             self.model,
             operation="",

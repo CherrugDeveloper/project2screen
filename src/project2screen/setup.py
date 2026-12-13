@@ -9,7 +9,8 @@ from .runner import Runner
 
 def plan(checks: list[CheckResult], runner: Runner | None = None) -> list[list[str]]:
     """Deduplicate satisfied-state remediation; manual hints never become privileged actions."""
-    commands = []
+    commands_seen: set[tuple[str, ...]] = set()
+    commands: list[list[str]] = []
     for check in checks:
         args = shlex.split(check.fix_command)
         if check.status != "OK" and args[:2] in (["sudo", "dnf"], ["sudo", "firewall-cmd"]):
@@ -18,7 +19,9 @@ def plan(checks: list[CheckResult], runner: Runner | None = None) -> list[list[s
                 if not missing:
                     continue
                 args = [*args[:3], *missing]
-            if args not in commands:
+            args_tuple = tuple(args)
+            if args_tuple not in commands_seen:
+                commands_seen.add(args_tuple)
                 commands.append(args)
     return commands
 
