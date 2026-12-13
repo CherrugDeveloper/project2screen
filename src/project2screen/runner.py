@@ -1,11 +1,15 @@
 """All host commands cross this injectable boundary."""
 
+import logging
 import shlex
 import subprocess
 from dataclasses import dataclass
 from typing import Protocol
 
 from . import _
+
+# Configure logger for this module; messages go to stderr by default.
+_logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -58,9 +62,15 @@ class SystemRunner:
     def run_privileged(self, args: list[str]) -> int:
         """Authorize without a shell; capture errors with no download deadline."""
         command = privileged_command(args)
+        _logger.debug(
+            "run_privileged: executing command: %s", shlex.join(command)
+        )
         try:
             result = subprocess.run(command, capture_output=True, text=True)
         except OSError as error:
+            _logger.error(
+                "run_privileged: OSError executing command: %s", error
+            )
             raise RuntimeError(
                 _("Cannot execute command {args}: {error}").format(
                     args=shlex.join(command), error=error
@@ -68,6 +78,12 @@ class SystemRunner:
             ) from error
         if result.returncode:
             output = result.stderr or result.stdout
+            _logger.error(
+                "run_privileged: command failed with returncode=%s, stdout=%s, stderr=%s",
+                result.returncode,
+                result.stdout,
+                result.stderr,
+            )
             raise RuntimeError(
                 _("Setup failed (exit code {code}): {args}\n{output}").format(
                     code=result.returncode,
@@ -75,6 +91,9 @@ class SystemRunner:
                     output=output,
                 )
             )
+        _logger.debug(
+            "run_privileged: command succeeded, returncode=%s", result.returncode
+        )
         return result.returncode
 
 

@@ -1,6 +1,8 @@
 """Capability-detected GNOME Network Displays integration."""
 
 import json
+import logging
+import sys
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -8,6 +10,9 @@ from . import _
 from .doctor import installed
 from .runner import Runner
 from .status import ReceiverStatus
+
+# Configure logger for this module; messages go to stderr by default.
+_logger = logging.getLogger(__name__)
 
 # GNOME upstream da8f4de src/nd-sink.h:36-42, explicit states (not a numeric range).
 CONNECTING_STATES = frozenset({0x50, 0x100, 0x110, 0x120})
@@ -60,6 +65,12 @@ class GnomeBackend:
             ["busctl", "--user", "--json=short", "get-property", BUS, PATH, BUS, "Displays"]
         )
         if result.returncode:
+            _logger.error(
+                "D-Bus get-property failed: returncode=%s, stdout=%s, stderr=%s",
+                result.returncode,
+                result.stdout,
+                result.stderr,
+            )
             raise RuntimeError(result.stderr or "Manager D-Bus unavailable")
         try:
             displays = json.loads(result.stdout)["data"]
@@ -74,8 +85,14 @@ class GnomeBackend:
                 ):
                     if type(display[field]["data"]) is not expected:
                         raise TypeError(f"Displays.{field} type error")
+            _logger.debug("D-Bus get-property success: %d display(s) found", len(displays))
             return displays
         except (KeyError, TypeError, json.JSONDecodeError) as error:
+            _logger.error(
+                "D-Bus Manager response parse error: raw_output=%s, error=%s",
+                result.stdout,
+                error,
+            )
             raise RuntimeError(
                 _("D-Bus Manager response analysis error: {error}").format(error=error)
             ) from error

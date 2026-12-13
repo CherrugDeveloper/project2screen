@@ -212,13 +212,13 @@ msgid "No receivers found"
 msgstr "Nessun ricevitore trovato"
 
 msgid "Rescan"
-msgstr "Riascrivi"
+msgstr "Rifare la scansione"
 
 msgid "Connect"
-msgstr "Connessione"
+msgstr "Connetti"
 
 msgid "Disconnect"
-msgstr "Disconnessione"
+msgstr "Disconnetti"
 
 msgid "Open GNOME Network Displays"
 msgstr "Apri GNOME Network Displays"
@@ -233,10 +233,10 @@ msgid "Press check to get environment information."
 msgstr "Premi controlla per ottenere informazioni sull'ambiente."
 
 msgid "Re-check"
-msgstr "Ricalcola"
+msgstr "Verifica"
 
 msgid "One-click Fix"
-msgstr "Correzione in un click"
+msgstr "Correzione rapida"
 
 msgid "Connection request sent, waiting for receiver and sharing authorization…"
 msgstr "Richiesta di connessione inviata, attesa autorizzazione ricevitore e condivisione…"

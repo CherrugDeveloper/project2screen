@@ -6,6 +6,18 @@
 
 **Diagnostic e lanciatore wireless per display su Fedora**. `p2s` utilizza i receiver Miracast/Chromecast di GNOME Network Displays senza implementare direttamente il protocollo. Richiede Python 3.12 o superiore, una sessione desktop e un ricevitore compatibile.
 
+## **Perché project2screen?**
+
+| Funzionalità | GNOME Network Displays | project2screen |
+|----------------|------------------------|----------------|
+| **Interfaccia principale** | App dedicata a schermo intero | Launcher integrato GNOME, icona nella barra delle applicazioni |
+| **Diagnostica ambiente** | Richiesta comandi manuali | Dashboard integrata con fix automatici |
+| **Setup** | Configurazione manuale | Wizard guidato con piani di correzione |
+| **CLI** | Non disponibile | Strumento completo da terminale |
+| **Estensione** | Solo UI | Estensione Shell con pulsante Schermo proiettore |
+| **Audio** | Configurazione complessa | Gestito automaticamente con negoziazione porte |
+| **Firewall** | Richiesta configurazione manuale | Fix automatico con negoziazione porte UDP |
+
 ## **Installazione e test rapido (RPM locale)**
 
 Nella directory del progetto esegui i seguenti comandi:
@@ -163,15 +175,31 @@ I test usano runner/backend iniettati, senza modifiche privilegiate host; widget
 
 ### Build e CI
 
-Sono necessari Podman rootless già installati e configurati, Python 3 e tar; gli script scaricano immagine Fedora 45, installano/uninstallano dipendenze costruttore/esecuzione nel container senza modificare il sistema host.
+Il progetto utilizza `packaging/build-rpm.sh` per la creazione automatizzata degli RPM.
+
+#### Build RPM
 
 ```bash
-packaging/build-rpm.sh
+# Build standard
+./packaging/build-rpm.sh
+
+# Build senza integrazione estensione (fase di sviluppo)
+./packaging/build-rpm.sh --without-extension
 ```
 
-I prodotti saranno in `dist/` (non committati). La versione prende il valore da pyproject, lo spec riceve tramite macro `p2s_version`; gli script costruiscono e testano RPM `%check`, poi avviano un container Fedora 45 pulito per installare RPM ed eseguire `p2s --version` e test import GUI. CI reale non salta l'estensione.
+Il processo richiede Podman rootless configurato, Python 3 e tar. Lo script:
+1. Crea un archivio sorgente.
+2. Costruisce l'RPM in un container Fedora 45 isolato.
+3. Esegue test di integrazione in un container pulito per verificare che tutte le dipendenze siano correttamente dichiarate nell'RPM.
 
-Push/PR eseguono ruff e test GTK sotto Xvfb; workflow Release verifica tag/versione, test, build RPM e extension zip, installazione in container pulito, generazione SHA256SUMS; tutti i successi creano Release con CHANGELOG corrispondente.
+I prodotti finali vengono generati nella directory `dist/`.
+
+#### CI e Workflow
+
+Le pipeline CI automatizzano:
+- Linting (`ruff`) e test unitari/integrazione (`pytest` con backend iniettati).
+- Test dell'interfaccia GUI sotto Xvfb.
+- Il workflow di rilascio verifica tag/versione, rigenera build e zip, ed effettua installazioni di verifica in container puliti prima di pubblicare su GitHub.
 
 ---
 
