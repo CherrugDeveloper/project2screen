@@ -48,7 +48,7 @@ class ViewModel:
             receivers=tuple(r for r in receivers if r.uuid != "ui"),
             legacy=legacy,
             state="idle",
-            detail=_("Legacy or Manager unavailable, opening GND operation")
+            detail=_("NetworkManager interface unavailable, open GNOME Network Displays")
             if legacy
             else _("Please select a receiver")
             if receivers

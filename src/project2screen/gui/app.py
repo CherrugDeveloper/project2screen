@@ -256,7 +256,8 @@ class Window(Adw.ApplicationWindow):
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
         dialog.connect(
-            "response", lambda _, response: self._apply(commands) if response == "apply" else None
+            "response",
+            lambda _, response: self._apply(commands) if response == "apply" else None,
         )
         dialog.present()
 

@@ -174,8 +174,8 @@ msgstr "Controllo in corso…"
 msgid "Waiting for authorization and fix completion…"
 msgstr "Attesa autorizzazione e completamento correzione…"
 
-msgid "Legacy or Manager unavailable, opening GND operation"
-msgstr "Legacy o Manager non disponibile, aprire operazione GND"
+msgid "Legacy/Manager interface unavailable, please launch GNOME Network Displays manually"
+msgstr "Interfaccia Legacy/Manager non disponibile, avvia manualmente GNOME Network Displays"
 
 msgid "Please select a receiver"
 msgstr "Seleziona un ricevitore"
