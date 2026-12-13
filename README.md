@@ -4,19 +4,19 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Diagnostic e lanciatore wireless per display su Fedora**. `p2s` utilizza i receiver Miracast/Chromecast di GNOME Network Displays senza implementare direttamente il protocollo. Richiede Python 3.12 o superiore, una sessione desktop e un ricevitore compatibile.
+**Diagnostic e lanciatore wireless per display su Fedora**. `p2s` utilizza i receiver Miracast/Chromecast di GNOME Network Displays senza implementare direttamente i protocolli. Richiede Python 3.12 o superiore, una sessione desktop e un ricevitore compatibile.
 
 ## **Perché project2screen?**
 
 | Funzionalità | GNOME Network Displays | project2screen |
 |----------------|------------------------|----------------|
-| **Interfaccia principale** | App dedicata a schermo intero | Launcher integrato GNOME, icona nella barra delle applicazioni |
-| **Diagnostica ambiente** | Richiesta comandi manuali | Dashboard integrata con fix automatici |
-| **Setup** | Configurazione manuale | Wizard guidato con piani di correzione |
+| **Interfaccia principale** | App dedicata a schermo intero | Launcher integrato GNOME con icona nella barra delle applicazioni |
+| **Diagnostica ambiente** | Richiede comandi manuali | Dashboard con correzioni automatiche |
+| **Configurazione** | Manuale | Wizard guidato con piani di correzione |
 | **CLI** | Non disponibile | Strumento completo da terminale |
-| **Estensione** | Solo UI | Estensione Shell con pulsante Schermo proiettore |
-| **Audio** | Configurazione complessa | Gestito automaticamente con negoziazione porte |
-| **Firewall** | Richiesta configurazione manuale | Fix automatico con negoziazione porte UDP |
+| **Estensione Shell** | Nessuna | Pulsante Schermo proiettore nelle impostazioni rapide |
+| **Audio** | Configurazione complessa | Gestione automatica con negoziazione porte |
+| **Firewall** | Configurazione manuale richiesta | Correzione automatica con negoziazione porte UDP |
 
 ## **Installazione e test rapido (RPM locale)**
 
@@ -98,13 +98,13 @@ p2s cast --stop
 
 ## Installazione da GitHub Releases
 
-Scarica l'RPM Fedora 45 da [GitHub Releases](https://github.com/AquilaWei/project2screen/releases/latest), esegui nella directory di download:
+Scarica l'RPM Fedora 45 da [GitHub Releases](https://github.com/AquilaWei/project2screen/releases/latest). Esegui il comando seguente nella directory di download:
 
 ```bash
 sudo dnf install ./project2screen-*.rpm
 ```
 
-Poi segui i passi sopra per controllare e abilitare l'estensione. Package zip indipendente si può installare, abilitare e riloggere:
+Successivamente, segui i passaggi precedenti per verificare l'ambiente e abilitare l'estensione. In alternativa, puoi installare il pacchetto zip indipendentemente, quindi abilita l'estensione e riavvia la sessione:
 
 ```bash
 gnome-extensions install --force project2screen@aquilawei.github.io.shell-extension.zip

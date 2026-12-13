@@ -11,7 +11,7 @@
 - Aggiunto README per la directory `docs/screenshots` con istruzioni dettagliate.
 
 ### Correzioni
-- Migliorata la leggibilità e chiarezza della documentazione `README.md`.
+- Perfezionata la traduzione e la struttura della tabella comparativa nel `README.md` per maggiore chiarezza.
 - Risolto errore 'NoneType' object is not callable quando l'utente annulla il dialogo di conferma correzione ambiente nella GUI.
 - Migliorato messaggio GUI per casi di interfaccia Legacy/Manager non disponibile, rendendolo più chiaro e esplicativo.
 - Risolti bug di localizzazione causati da nomi file errati (`project2stream` -> `project2screen`).
