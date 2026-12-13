@@ -4,14 +4,19 @@
 
 ### Aggiunte
 - Completato supporto i18n completo in italiano: tradotte tutte le stringhe GUI, diagnostiche e CLI.
-- Corretto il sistema di localizzazione per caricare correttamente i file `.mo` con nome dominio `project2screen`.
-- Rimosso errore GDBus su diagnostica P2P wpa_supplicant, visualizzando messaggio tradotto all'utente.
-- Migliorata igiene repository con `.gitignore` aggiornato.
+- Aggiunte istruzioni per generazione screenshot con ImageMagick (`import -window root`).
+- Aggiunta documentazione dettagliata per `packaging/build-rpm.sh` nel README.
+- Aggiunta sezione comparativa "Perché project2screen?" nel README.
+- Aggiunto script `scripts/generate_screenshots.py` per generazione automatizzata di screenshot.
+- Aggiunto README per la directory `docs/screenshots` con istruzioni dettagliate.
 
 ### Correzioni
 - Risolti bug di localizzazione causati da nomi file errati (`project2stream` -> `project2screen`).
 - Corretti errori di lint (E501, E402) su tutto il codebase.
 - Avvolte stringhe hardcoded nei moduli `gui`, `cli`, `doctor` in `_()` per corretta estrazione.
+- Corretto sistema di localizzazione per caricare correttamente i file `.mo` con nome dominio `project2screen`.
+- Rimosso errore GDBus su diagnostica P2P wpa_supplicant, visualizzando messaggio tradotto all'utente.
+- Migliorata igiene repository con `.gitignore` aggiornato.
 
 ## [0.2.0] - 2026-11-05
 
