@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Aggiunte
+- Screenshot GUI italiani in `docs/screenshots/gui-main-italian.png` e `docs/screenshots/gui-doctor-italian.png`
 - Supporto internazionalizzazione (i18n) completo per l'interfaccia utente in italiano
 - File di traduzione gettext (`locale/it/LC_MESSAGES/project2stream.mo`) per messaggi CLI, GUI, diagnostici, backend e documentazione
 - Aggiornamento del packaging RPM per includere correttamente i file di traduzione in `/usr/share/locale`

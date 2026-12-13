@@ -70,8 +70,8 @@ sudo dnf remove project2screen
 
 ## GUI e CLI
 
-![Schermata principale proiezione](docs/screenshots/gui-main.png)
-![Controllo ambiente](docs/screenshots/gui-doctor.png)
+![Schermata principale proiezione (italiano)](docs/screenshots/gui-main-italian.png)
+![Controllo ambiente (italiano)](docs/screenshots/gui-doctor-italian.png)
 
 La GUI offre scansione, connessione, interruzione e visualizzazione stato. La pagina controllo ambiente mostra un piano di correzione un-click che mostra i comandi prima di richiedere l'autorizzazione admin; le operazioni bloccanti vengono eseguite in background.
 
