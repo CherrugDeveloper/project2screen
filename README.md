@@ -112,7 +112,7 @@ gnome-extensions install --force project2screen@aquilawei.github.io.shell-extens
 
 I risultati di doctor riportano OK/WARN/FAIL; FAIL restituisce 1; AccessDenied indica impossibilità di determinare lo stato. Il dry-run di setup elenca solo il piano; l'esecuzione reale richiede input `y` dopo aver inserito `sudo`, interrompe in caso di errore, potrebbe aver completato parzialmente i cambiamenti. Le correzioni del firewall agiscono sulla zona predefinita, UDP port è negoziato con ricevitore, non apertura generica.
 
-Cast elenca i ricevitori disponibili per selezione; avvio non garantisce schermata attiva, richiede comunque autorizzazione portal e televisore. Con GND vecchio non disponibile Manager, apri la finestra GNOME Network Displays, scansiona, scegli e avvia interruzione proiezione. Vedi [verifica interfaccia controllo](docs/verification.md).
+Cast elenca i ricevitori disponibili per selezione; avvio non garantisce schermata attiva, richiede comunque autorizzazione portal e televisore. Se il Manager di GNOME Network Displays non è disponibile, apri la finestra GNOME Network Displays, scansiona, scegli e avvia l'interruzione della proiezione. Vedi [verifica interfaccia controllo](docs/verification.md).
 
 ## Scorciatoie GNOME
 

@@ -11,6 +11,7 @@
 - Aggiunto README per la directory `docs/screenshots` con istruzioni dettagliate.
 
 ### Correzioni
+- Migliorata la leggibilità e chiarezza della documentazione `README.md`.
 - Risolto errore 'NoneType' object is not callable quando l'utente annulla il dialogo di conferma correzione ambiente nella GUI.
 - Migliorato messaggio GUI per casi di interfaccia Legacy/Manager non disponibile, rendendolo più chiaro e esplicativo.
 - Risolti bug di localizzazione causati da nomi file errati (`project2stream` -> `project2screen`).
@@ -19,8 +20,6 @@
 - Corretto sistema di localizzazione per caricare correttamente i file `.mo` con nome dominio `project2screen`.
 - Rimosso errore GDBus su diagnostica P2P wpa_supplicant, visualizzando messaggio tradotto all'utente.
 - Migliorata igiene repository con `.gitignore` aggiornato.
-- Risolto errore `'NoneType' object is not callable` nel dialogo di conferma della GUI.
-- Migliorato messaggio informativo quando l'interfaccia di controllo Manager non è disponibile.
 
 ## [0.2.0] - 2026-11-05
 
