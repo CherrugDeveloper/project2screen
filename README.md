@@ -72,16 +72,6 @@ Per rimuovere:
 sudo dnf remove project2screen
 ```
 
-### Checklist di accettazione su hardware reale
-
-- [ ] Versione corretta, FAIL di doctor risolti.
-- [ ] GUI riesce a scansionare il televisore, autorizzazione riuscita proiezione, immagine, audio e latenza accettabili.
-- [ ] Schermata rapida riesce a selezionare il televisore e proiettare, icona schermo nella barra delle applicazioni.
-- [ ] GUI e schermata rapida riescono a fermare, stato e icona ripristinati.
-- [ ] Rifiuto autorizzazione, disconnessione riescono a riscansionare e riconnettersi.
-- [ ] Correzione un-click dell'ambiente elenca i comandi, confermati, quindi esegue con pkexec autorizzazione.
-- [ ] Dopo l'installazione RPM, CLI, GUI, menu applicazioni e estensione sono tutti funzionanti.
-
 ## GUI e CLI
 
 ![Schermata principale proiezione (italiano)](docs/screenshots/gui-main-italian.png)
@@ -190,6 +180,7 @@ Il progetto utilizza `packaging/build-rpm.sh` per la creazione automatizzata deg
 ```
 
 Il processo richiede Podman rootless configurato, Python 3 e tar. Lo script:
+
 1. Crea un archivio sorgente.
 2. Costruisce l'RPM in un container Fedora 45 isolato.
 3. Esegue test di integrazione in un container pulito per verificare che tutte le dipendenze siano correttamente dichiarate nell'RPM.
@@ -199,11 +190,10 @@ I prodotti finali vengono generati nella directory `dist/`.
 #### CI e Workflow
 
 Le pipeline CI automatizzano:
+
 - Linting (`ruff`) e test unitari/integrazione (`pytest` con backend iniettati).
 - Test dell'interfaccia GUI sotto Xvfb.
 - Il workflow di rilascio verifica tag/versione, rigenera build e zip, ed effettua installazioni di verifica in container puliti prima di pubblicare su GitHub.
-
----
 
 ## Traduzione
 
@@ -221,4 +211,3 @@ pybabel update -i locale/project2screen.pot -d locale -l it
 
 # Compila file .po in .mo
 pybabel compile -d locale -l it
-```
